@@ -1,0 +1,7 @@
+
+Что-то типа 
+
+POST core/projects - создать проект
+GET core/projects - все проекты
+GET core/projects/{id} - конкретный проект
+GET core/projects/{id}/{id} - найти нужное задание 
