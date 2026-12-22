@@ -1,3 +1,7 @@
+//#####################
+//####   Core v2   ####
+//#####################
+
 package main
 
 import "fmt"
@@ -16,16 +20,32 @@ func NewClient(name string) *Client{
 	return client
 }
 
+type Task struct{
+	Id int
+	Name string
+	Description string
+}
+
 type Table struct{
 	Id int
 	User_id int
+	Tasks []Task
 }
 
 var Tables = make(map[int]*Table)
 
+func NewTask(table_id int, name string, description string) *Task{
+	table := Tables[table_id]
+	id := len(table.Tasks)
+	task := &Task{Id: id, Name: name, Description: description}
+	table.Tasks = append(table.Tasks, *task)
+	return task
+}
+
 func NewTable(user_id int) *Table{
 	var id int = len(Tables) 
 	table := &Table{Id: id, User_id: user_id}
+	Tables[id] = table
 	return table
 }
 
@@ -37,6 +57,10 @@ func main(){
 	MyTables(me)
 	NewClient("Oleg")
 	NewClient("She")
+	NewTask(0, "Task1", "idk")
+	NewTask(0, "Task2", "Its task 2")
+	NewTask(0, "Task3", "Hi")
+	CheckTasks(0)
 }
 
 func MyTables(client *Client){
@@ -44,5 +68,13 @@ func MyTables(client *Client){
 		if Tables[i].User_id == client.Id{
 			fmt.Print(i, " ")
 		}
+	}
+}
+
+func CheckTasks(table_id int){
+	table := Tables[table_id]
+	for i := 0; i < len(table.Tasks); i++{
+		task := table.Tasks[i]
+		fmt.Println(task.Name, " ", task.Description)
 	}
 }
