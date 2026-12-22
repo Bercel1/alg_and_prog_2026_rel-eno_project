@@ -1,5 +1,5 @@
 //#####################
-//####   Core v2   ####
+//####  Core v2.1  ####
 //#####################
 
 package main
@@ -24,12 +24,13 @@ type Task struct{
 	Id int
 	Name string
 	Description string
+	Complete bool
 }
 
 type Table struct{
 	Id int
 	User_id int
-	Tasks []Task
+	Tasks []*Task
 }
 
 var Tables = make(map[int]*Table)
@@ -37,8 +38,8 @@ var Tables = make(map[int]*Table)
 func NewTask(table_id int, name string, description string) *Task{
 	table := Tables[table_id]
 	id := len(table.Tasks)
-	task := &Task{Id: id, Name: name, Description: description}
-	table.Tasks = append(table.Tasks, *task)
+	task := &Task{Id: id, Name: name, Description: description, Complete: false}
+	table.Tasks = append(table.Tasks, task)
 	return task
 }
 
@@ -61,6 +62,8 @@ func main(){
 	NewTask(0, "Task2", "Its task 2")
 	NewTask(0, "Task3", "Hi")
 	CheckTasks(0)
+	DoneTask(0, 0)
+	CheckTasks(0)
 }
 
 func MyTables(client *Client){
@@ -75,6 +78,15 @@ func CheckTasks(table_id int){
 	table := Tables[table_id]
 	for i := 0; i < len(table.Tasks); i++{
 		task := table.Tasks[i]
-		fmt.Println(task.Name, " ", task.Description)
+		fmt.Println(task.Name, " ", task.Description, task.Complete)
+	}
+}
+
+func DoneTask(table_id int, task_id int){
+	task := Tables[table_id].Tasks[task_id]
+	if task.Complete{
+		task.Complete = false
+	} else {
+		task.Complete = true
 	}
 }
