@@ -1,13 +1,14 @@
-API v2212
+API v2212-2
 
-GET core/projects - все проекты
+GET projects - все проекты
 
-POST core/projects - создать проект
-GET core/projects/{project_id} - получить информацию о конкретныом проекте
-PATCH core/projects/{project_id} - изменить информацию о конкретныом проекте
-DELETE core/projects/{project_id} - Удалить проект
+POST /projects - создать проект
+GET /projects/{project_id} - получить информацию о конкретныом проекте
+PATCH /projects/{project_id} - изменить информацию о конкретныом проекте
+DELETE /projects/{project_id} - Удалить проект
 
-POST core/projects/{project_id} - Создать задание в каком-то проекте
-GET core/projects/{project_id}/{task_id} - найти нужное задание 
-PATCH core/projects/{project_id}/{task_id} - изменить нужное задание 
-DELETE core/projects/{project_id}/{task_id} - удалить задание 
+GET /projects/{project_id}/tasks - Узнать все задачи проекта
+POST /projects/{project_id}/tasks - Создать задание в каком-то проекте
+GET /projects/{project_id}/tasks/{task_id} - найти нужное задание 
+PATCH /projects/{project_id}/tasks/{task_id} - изменить нужное задание 
+DELETE /projects/{project_id}/tasks/{task_id} - удалить задание 
