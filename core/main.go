@@ -63,6 +63,8 @@ func main(){
 	NewTask(0, "Task3", "Hi")
 	CheckTasks(0)
 	DoneTask(0, 0)
+	ChangeTaskName(0, 0, "first")
+	ChangeTaskDescription(0, 1, "Second")
 	CheckTasks(0)
 }
 
@@ -89,4 +91,12 @@ func DoneTask(table_id int, task_id int){
 	} else {
 		task.Complete = true
 	}
+}
+
+func ChangeTaskName(table_id int, task_id int, new_name string){
+	Tables[table_id].Tasks[task_id].Name = new_name
+}
+
+func ChangeTaskDescription(table_id int, task_id int, new_description string){
+	Tables[table_id].Tasks[task_id].Description = new_description
 }
