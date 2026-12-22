@@ -1,10 +1,19 @@
 //#####################
-//####   Core v3   ####
+//####  Core v3.1  ####
 //#####################
 
 package main
 
 import "net/http"
+import "fmt"
+
+// func GetHendler(w http.ResponseWriter, r *http.Request){
+	// if r.Method == http.methodGet{
+		
+	// } else {
+		// fmt.Println("onlu GET")
+	// }
+// }
 
 func main(){
 	mux := http.NewServeMux()
