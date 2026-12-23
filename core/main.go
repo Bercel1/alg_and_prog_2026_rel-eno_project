@@ -1,5 +1,5 @@
 //#####################
-//####  Core v3.2  ####
+//####  Core v3.3  ####
 //#####################
 
 package main
@@ -11,6 +11,7 @@ func main(){
 
 	mux.HandleFunc("GET /tables", GetAllTables)
 	mux.HandleFunc("POST /tables", DoATable)
+	mux.HandleFunc("GET /tables/{table_id}", GetTable)
 
 	http.ListenAndServe(":8080", mux)
 	

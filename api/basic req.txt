@@ -1,0 +1,15 @@
+Получить проекты пользователя
+
+curl -X GET http://localhost:8080/tables -H "X-ID: 0"    
+
+
+Создать проект 
+
+curl -X POST http://localhost:8080/tables -H "X-ID: 0"  \
+-H "Content-Type: application/json" -d '{"name": "table-0"}'   
+
+
+Узнать информацию о конкретном проекте
+
+curl -X GET http://localhost:8080/tables/0 -H "X-ID: 0"   
+

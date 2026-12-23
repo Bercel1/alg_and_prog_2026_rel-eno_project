@@ -3,11 +3,10 @@ package main
 // REQUEST | from client 
 
 type CreateTableRequest struct{
-	MasterID	int			`json:"user_id"`
 	TableName 	string 	`json:"name"`
 }
 
-type CreateTaskКequest struct{
+type CreateTaskRequest struct{
 	UserID 		int 	`json:"user_id"`
 	TableID 	int 	`json:"table_id"`
 	Name		string 	`json:"name"`
