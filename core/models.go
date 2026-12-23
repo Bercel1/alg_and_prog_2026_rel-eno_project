@@ -10,6 +10,13 @@ type Task struct{
 type Table struct{
 	Id int
 	User_id int
+	Name string
+	Cols []*Collum
+}
+
+type Collum struct{
+	Id int
+	Name string
 	Tasks []*Task
 }
 

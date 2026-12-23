@@ -1,36 +1,25 @@
 package main
 
-import "fmt"
+import "net/http"
+import "encoding/json"
+import "strconv"
 
-func MyTables(client *Client){
-	for i := 0; i < len(Tables); i++ {
-		if Tables[i].User_id == client.Id{
-			fmt.Print(i, " ")
-		}
+func GetAllTables(w http.ResponseWriter, r *http.Request){
+
+	json.NewEncoder(w).Encode(Tables)
+}
+
+func DoATable(w http.ResponseWriter, r *http.Request){
+	var req CreateTableRequest
+	
+	err := json.NewDecoder(r.Body).Decode(&req)
+	
+	if err != nil{
+		http.Error(w, "Invalid JSON", 400)
 	}
-}
-
-func CheckTasks(table_id int){
-	table := Tables[table_id]
-	for i := 0; i < len(table.Tasks); i++{
-		task := table.Tasks[i]
-		fmt.Println(task.Name, " ", task.Description, task.Complete)
-	}
-}
-
-func DoneTask(table_id int, task_id int){
-	task := Tables[table_id].Tasks[task_id]
-	if task.Complete{
-		task.Complete = false
-	} else {
-		task.Complete = true
-	}
-}
-
-func ChangeTaskName(table_id int, task_id int, new_name string){
-	Tables[table_id].Tasks[task_id].Name = new_name
-}
-
-func ChangeTaskDescription(table_id int, task_id int, new_description string){
-	Tables[table_id].Tasks[task_id].Description = new_description
+	
+	table := NewTable(req.MasterID, req.TableName)
+	
+	w.WriteHeader(http.StatusCreated)
+	json.NewEncoder(w).Encode(table)
 }

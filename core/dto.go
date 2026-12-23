@@ -3,7 +3,8 @@ package main
 // REQUEST | from client 
 
 type CreateTableRequest struct{
-	UserID int `json:"user_id"`
+	MasterID	int			`json:"user_id"`
+	TableName 	string 	`json:"name"`
 }
 
 type CreateTaskКequest struct{
@@ -11,6 +12,13 @@ type CreateTaskКequest struct{
 	TableID 	int 	`json:"table_id"`
 	Name		string 	`json:"name"`
 	Description string	`json:"description"`
+}
+
+type RedactTaskRequest struct{
+	UserID 		*int 	`json:"user_id"`
+	TableID 	*int 	`json:"table_id"`
+	Name		*string 	`json:"name"`
+	Description *string	`json:"description"`
 }
 
 // RESPONSE | from server
