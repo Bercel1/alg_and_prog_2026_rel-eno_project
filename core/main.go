@@ -1,5 +1,5 @@
 //#####################
-//####  Core v3.5  ####
+//####  Core v3.6  ####
 //#####################
 
 package main
@@ -19,9 +19,9 @@ func main(){
 	// cols 
 	mux.HandleFunc("GET /tables/{table_id}/collums", MiddleWareCheckTableOwner(GetAllCols))
 	mux.HandleFunc("POST /tables/{table_id}/collums", MiddleWareCheckTableOwner(DoACol))
-	mux.HandleFunc("GET /tables/{table_id}/collums/{col_id}", MiddleWareCheckTableOwner(GetACol))
-	mux.HandleFunc("DELETE /tables/{table_id}/collums/{col_id}", MiddleWareCheckTableOwner(DeleteCol))
-	mux.HandleFunc("PATCH /tables/{table_id}/collums/{col_id}", MiddleWareCheckTableOwner(RanameCol))
+	mux.HandleFunc("GET /tables/{table_id}/collums/{col_id}", MiddleWareCheckTableOwner(MiddleWareGetCol(GetACol)))
+	mux.HandleFunc("DELETE /tables/{table_id}/collums/{col_id}", MiddleWareCheckTableOwner(MiddleWareGetCol(DeleteCol)))
+	mux.HandleFunc("PATCH /tables/{table_id}/collums/{col_id}", MiddleWareCheckTableOwner(MiddleWareGetCol(RanameCol)))
 
 	// mux.HandleFunc("POST /tables/{table_id}/tasks", DoATask)
 

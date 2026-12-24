@@ -7,6 +7,7 @@ import "context"
 
 type ContextKey string
 const ContextKeyTable ContextKey = "table"
+const ContextKeyCol ContextKey = "col"
 
 func GetUserID(r *http.Request) int{
 	idStr := r.Header.Get("X-ID")
@@ -32,6 +33,31 @@ func MiddleWareCheckTableOwner(next http.HandlerFunc) http.HandlerFunc{
 		
 		newReq := r.WithContext(ctx)
 		
+		next(w, newReq)
+	}
+}
+
+func MiddleWareGetCol(next http.HandlerFunc) http.HandlerFunc{
+	return func(w http.ResponseWriter, r *http.Request){
+		table := r.Context().Value(ContextKeyTable).(*Table)
+		
+		colId, err := strconv.Atoi(r.PathValue("col_id"))
+		
+		if err != nil {
+			http.Error(w, "Bad ID", 400)
+			return
+		}
+			
+		if colId >= len(table.Cols){
+			http.Error(w, "Bad ID", 400)
+			return
+		}
+		
+		col := table.Cols[colId]
+		
+		ctx := context.WithValue(r.Context(), ContextKeyCol, col)
+		
+		newReq := r.WithContext(ctx)
 		next(w, newReq)
 	}
 }
@@ -101,7 +127,7 @@ func RenameTable(w http.ResponseWriter, r *http.Request){
 
 func GetAllCols(w http.ResponseWriter, r *http.Request){
 	table := r.Context().Value(ContextKeyTable).(*Table)
-	
+
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(table.Cols)
 }
@@ -126,43 +152,29 @@ func DoACol(w http.ResponseWriter, r *http.Request){
 }
 
 func GetACol(w http.ResponseWriter, r *http.Request){
-	table := r.Context().Value(ContextKeyTable).(*Table)
+	col := r.Context().Value(ContextKeyCol).(*Collum)
 	
-	colId, err := strconv.Atoi(r.PathValue("col_id"))
-	
-	if err != nil {
-		http.Error(w, "Bad ID", 400)
-		return
-	}
-		
-	if colId >= len(table.Cols){
-		http.Error(w, "Bad ID", 400)
-		return
-	}
+
 	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(table.Cols[colId])
+	json.NewEncoder(w).Encode(col)
 }
 
 func DeleteCol(w http.ResponseWriter, r *http.Request){
 	table := r.Context().Value(ContextKeyTable).(*Table)
+	col := r.Context().Value(ContextKeyCol).(*Collum)
 	
-	colId, err := strconv.Atoi(r.PathValue("col_id"))
+	var colId int
 	
-	if err != nil {
-		http.Error(w, "Bad ID", 400)
-		return
-	}
-	if colId >= len(table.Cols){
-		http.Error(w, "Bad ID", 400)
-		return
+	for i := 0; i < len(table.Cols); i ++{
+		if table.Cols[i] == col{
+			colId = i
+		}
 	}
 	table.Cols = append(table.Cols[:colId], table.Cols[colId+1:]...)
 	w.WriteHeader(204)
 }
 
-func RanameCol(w http.ResponseWriter, r *http.Request){
-	table := r.Context().Value(ContextKeyTable).(*Table)
-	
+func RanameCol(w http.ResponseWriter, r *http.Request){	
 	var req RenameCollumRequest
 	
 	err := json.NewDecoder(r.Body).Decode(&req)
@@ -172,24 +184,14 @@ func RanameCol(w http.ResponseWriter, r *http.Request){
 		return
 	}
 	
-	colId, err := strconv.Atoi(r.PathValue("col_id"))
-	
-	if err != nil {
-		http.Error(w, "Bad ID", 400)
-		return
-	}
-		
-	if colId >= len(table.Cols){
-		http.Error(w, "Bad ID", 400)
-		return
-	}
+	col := r.Context().Value(ContextKeyCol).(*Collum)
 	
 	if req.ColName != nil{
-		table.Cols[colId].Name = *req.ColName
+		col.Name = *req.ColName
 	}
 
 	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(table.Cols[colId])
+	json.NewEncoder(w).Encode(col)
 }
 
 // func DoATask(w http.ResponseWriter, r *http.Request){
