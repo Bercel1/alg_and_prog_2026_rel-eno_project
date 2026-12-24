@@ -99,6 +99,98 @@ func RenameTable(w http.ResponseWriter, r *http.Request){
 	json.NewEncoder(w).Encode(table)
 }
 
+func GetAllCols(w http.ResponseWriter, r *http.Request){
+	table := r.Context().Value(ContextKeyTable).(*Table)
+	
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(table.Cols)
+}
+
+func DoACol(w http.ResponseWriter, r *http.Request){
+	table := r.Context().Value(ContextKeyTable).(*Table)
+	
+	var req CreateCollumRequest
+	
+	err := json.NewDecoder(r.Body).Decode(&req)
+	
+	if err != nil{
+		http.Error(w, "Invalid JSON", 400)
+		return
+	}
+	
+	col := NewCollum(req.ColName)
+	table.Cols = append(table.Cols, col)
+	
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(col)
+}
+
+func GetACol(w http.ResponseWriter, r *http.Request){
+	table := r.Context().Value(ContextKeyTable).(*Table)
+	
+	colId, err := strconv.Atoi(r.PathValue("col_id"))
+	
+	if err != nil {
+		http.Error(w, "Bad ID", 400)
+		return
+	}
+		
+	if colId >= len(table.Cols){
+		http.Error(w, "Bad ID", 400)
+		return
+	}
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(table.Cols[colId])
+}
+
+func DeleteCol(w http.ResponseWriter, r *http.Request){
+	table := r.Context().Value(ContextKeyTable).(*Table)
+	
+	colId, err := strconv.Atoi(r.PathValue("col_id"))
+	
+	if err != nil {
+		http.Error(w, "Bad ID", 400)
+		return
+	}
+	if colId >= len(table.Cols){
+		http.Error(w, "Bad ID", 400)
+		return
+	}
+	table.Cols = append(table.Cols[:colId], table.Cols[colId+1:]...)
+	w.WriteHeader(204)
+}
+
+func RanameCol(w http.ResponseWriter, r *http.Request){
+	table := r.Context().Value(ContextKeyTable).(*Table)
+	
+	var req RenameCollumRequest
+	
+	err := json.NewDecoder(r.Body).Decode(&req)
+	
+	if err != nil{
+		http.Error(w, "Invalid JSON", 400)
+		return
+	}
+	
+	colId, err := strconv.Atoi(r.PathValue("col_id"))
+	
+	if err != nil {
+		http.Error(w, "Bad ID", 400)
+		return
+	}
+		
+	if colId >= len(table.Cols){
+		http.Error(w, "Bad ID", 400)
+		return
+	}
+	
+	if req.ColName != nil{
+		table.Cols[colId].Name = *req.ColName
+	}
+
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(table.Cols[colId])
+}
 
 // func DoATask(w http.ResponseWriter, r *http.Request){
     // tableIDStr := r.PathValue("table_id")

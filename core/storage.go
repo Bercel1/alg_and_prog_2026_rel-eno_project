@@ -18,13 +18,13 @@ func NewClient(name string) *Client{
 	// return task
 // }
 
-func NewCollum() Collum{
-	return Collum{Id: 0, Name: "1"}
+func NewCollum(name string) *Collum{
+	return &Collum{Name: name, Tasks: []*Task{}}
 }
 
 func NewTable(user_id int, name string) *Table{
 	var id int = len(Tables) 
-	table := &Table{Id: id, User_id: user_id, Name: name}
+	table := &Table{Id: id, User_id: user_id, Name: name, Cols: []*Collum{} }
 	Tables[id] = table
 	return table
 }

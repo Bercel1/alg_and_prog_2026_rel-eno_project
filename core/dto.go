@@ -10,6 +10,14 @@ type RenameTableRequest struct{
 	TableName *string `json:"name"`
 }
 
+type CreateCollumRequest struct{
+	ColName string `json:"name"`
+}
+
+type RenameCollumRequest struct{
+	ColName *string `json:"name"`
+}
+
 type CreateTaskRequest struct{
 	UserID 		int 	`json:"user_id"`
 	TableID 	int 	`json:"table_id"`

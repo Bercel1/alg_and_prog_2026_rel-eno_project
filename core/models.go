@@ -15,7 +15,6 @@ type Table struct{
 }
 
 type Collum struct{
-	Id int
 	Name string
 	Tasks []*Task
 }
