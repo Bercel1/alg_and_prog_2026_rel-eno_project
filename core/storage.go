@@ -1,5 +1,9 @@
 package main
 
+// Copyright 2026 Bercel1 and Рельено team. All rights reserved.
+// Use of this source code is governed by the MIT license
+// that can be found in the LICENSE file.
+
 var users = make(map[int]*Client)
 var Tables = make(map[int]*Table)
 
@@ -10,13 +14,10 @@ func NewClient(name string) *Client{
 	return client
 }
 
-// func NewTask(table_id int, name string, description string) *Task{
-	// table := Tables[table_id]
-	// id := len(table.Cols)
-	// task := &Task{Id: id, Name: name, Description: description, Complete: false}
-	// table.Tasks = append(table.Cols, task)
-	// return task
-// }
+func NewTask(name string, description string) *Task{
+	task := &Task{Name: name, Description: description, Complete: false}
+	return task
+}
 
 func NewCollum(name string) *Collum{
 	return &Collum{Name: name, Tasks: []*Task{}}

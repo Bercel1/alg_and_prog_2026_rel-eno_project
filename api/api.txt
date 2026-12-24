@@ -1,11 +1,11 @@
-API v2412
+API v2412-2
 
-GET projects - все проекты
+GET tables - все проекты
 
-POST /projects - создать проект
-GET /projects/{project_id} - получить информацию о конкретныом проекте
-PATCH /projects/{project_id} - изменить информацию о конкретныом проекте
-DELETE /projects/{project_id} - Удалить проект
+POST /tables - создать проект
+GET /tables/{table_id} - получить информацию о конкретныом проекте
+PATCH /tables/{table_id} - изменить информацию о конкретныом проекте
+DELETE /tables/{table_id} - Удалить проект
 
 GET /tables/{table_id}/collums - Получить все колонки 
 POST /tables/{table_id}/collums - Создать колонку
@@ -13,9 +13,5 @@ GET /tables/{table_id}/collums/{col_id} - Взять определённую к
 DELETE /tables/{table_id}/collums/{col_id} - Удалить колонку
 PATCH /tables/{table_id}/collums/{col_id} - Переименовать определённую колонку
 
-
-GET /projects/{project_id}/tasks - Узнать все задачи проекта
-POST /projects/{project_id}/tasks - Создать задание в каком-то проекте
-GET /projects/{project_id}/tasks/{task_id} - найти нужное задание 
-PATCH /projects/{project_id}/tasks/{task_id} - изменить нужное задание 
-DELETE /projects/{project_id}/tasks/{task_id} - удалить задание 
+GET /tables/{table_id}/collums/{col_id}/tasks - Получить все задания в колонке
+POST /tables/{table_id}/collums/{col_id}/tasks - Создать задание

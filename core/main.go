@@ -1,8 +1,12 @@
-//#####################
-//####  Core v3.6  ####
-//#####################
-
 package main
+
+// Copyright 2026 Bercel1 and Рельено team. All rights reserved.
+// Use of this source code is governed by the MIT license
+// that can be found in the LICENSE file.
+
+//#####################
+//####  Core v3.7  ####
+//#####################
 
 import "net/http"
 
@@ -23,6 +27,10 @@ func main(){
 	mux.HandleFunc("DELETE /tables/{table_id}/collums/{col_id}", MiddleWareCheckTableOwner(MiddleWareGetCol(DeleteCol)))
 	mux.HandleFunc("PATCH /tables/{table_id}/collums/{col_id}", MiddleWareCheckTableOwner(MiddleWareGetCol(RanameCol)))
 
+	//tasks 
+	mux.HandleFunc("GET /tables/{table_id}/collums/{col_id}/tasks", MiddleWareCheckTableOwner(MiddleWareGetCol(GetAllTasks)))
+	mux.HandleFunc("POST /tables/{table_id}/collums/{col_id}/tasks", MiddleWareCheckTableOwner(MiddleWareGetCol(DoATask)))
+	
 	// mux.HandleFunc("POST /tables/{table_id}/tasks", DoATask)
 
 	http.ListenAndServe(":8080", mux)

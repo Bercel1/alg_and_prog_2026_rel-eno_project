@@ -1,9 +1,12 @@
 package main
 
+// Copyright 2026 Bercel1 and Рельено team. All rights reserved.
+// Use of this source code is governed by the MIT license
+// that can be found in the LICENSE file.
+
 import "net/http"
 import "encoding/json"
 import "strconv"
-import "context"
 
 type ContextKey string
 const ContextKeyTable ContextKey = "table"
@@ -13,53 +16,6 @@ func GetUserID(r *http.Request) int{
 	idStr := r.Header.Get("X-ID")
     id, _ := strconv.Atoi(idStr)
     return id
-}
-
-func MiddleWareCheckTableOwner(next http.HandlerFunc) http.HandlerFunc{
-	return func(w http.ResponseWriter, r *http.Request){
-        tableID, err := strconv.Atoi(r.PathValue("table_id"))
-		table := Tables[tableID]
-		
-		if err != nil {
-			http.Error(w, "Bad ID", 400)
-			return
-		}
-		if table == nil || table.User_id != GetUserID(r){
-			http.Error(w, "Not found", 404)
-			return
-		}
-		
-		ctx := context.WithValue(r.Context(), ContextKeyTable, table)
-		
-		newReq := r.WithContext(ctx)
-		
-		next(w, newReq)
-	}
-}
-
-func MiddleWareGetCol(next http.HandlerFunc) http.HandlerFunc{
-	return func(w http.ResponseWriter, r *http.Request){
-		table := r.Context().Value(ContextKeyTable).(*Table)
-		
-		colId, err := strconv.Atoi(r.PathValue("col_id"))
-		
-		if err != nil {
-			http.Error(w, "Bad ID", 400)
-			return
-		}
-			
-		if colId >= len(table.Cols){
-			http.Error(w, "Bad ID", 400)
-			return
-		}
-		
-		col := table.Cols[colId]
-		
-		ctx := context.WithValue(r.Context(), ContextKeyCol, col)
-		
-		newReq := r.WithContext(ctx)
-		next(w, newReq)
-	}
 }
 
 func GetAllTables(w http.ResponseWriter, r *http.Request){
@@ -194,19 +150,33 @@ func RanameCol(w http.ResponseWriter, r *http.Request){
 	json.NewEncoder(w).Encode(col)
 }
 
-// func DoATask(w http.ResponseWriter, r *http.Request){
-    // tableIDStr := r.PathValue("table_id")
-    
-    // tableID, err := strconv.Atoi(tableIDStr)
-    // if err != nil {
-        // http.Error(w, "Invalid table ID", 400)
-        // return
-    // }
+func GetAllTasks(w http.ResponseWriter, r *http.Request){
+	col := r.Context().Value(ContextKeyCol).(*Collum)
 	
-	// table := Tables[tableID]
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(col.Tasks)
+}
+
+func DoATask(w http.ResponseWriter, r *http.Request){
+	var req CreateTaskRequest
 	
-	// if table == nil{
-		// http.Error(w, "Table not found", 404)
-		// return
-	// }
-// }
+	err := json.NewDecoder(r.Body).Decode(&req)
+	
+	if err != nil{
+		http.Error(w, "Invalid JSON", 400)
+		return
+	}
+	
+	col := r.Context().Value(ContextKeyCol).(*Collum)
+	
+	if req.TaskDescription == nil{
+		*req.TaskDescription = ""
+	}
+	
+	task := NewTask(req.TaskName, *req.TaskDescription)
+	
+	col.Tasks = append(col.Tasks, task)
+	
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(task)
+}
