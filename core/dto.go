@@ -6,6 +6,10 @@ type CreateTableRequest struct{
 	TableName 	string 	`json:"name"`
 }
 
+type RenameTableRequest struct{
+	TableName *string `json:"name"`
+}
+
 type CreateTaskRequest struct{
 	UserID 		int 	`json:"user_id"`
 	TableID 	int 	`json:"table_id"`
