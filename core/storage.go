@@ -4,19 +4,11 @@ package main
 // Use of this source code is governed by the MIT license
 // that can be found in the LICENSE file.
 
-var users = make(map[int]*Client)
 var Tables = make(map[int]*Table)
 
 var nextTableId int
 var nextColId 	int
 var nextTaskId	int
-
-func NewClient(name string) *Client{
-	var id int = len(users)
-	client := &Client{Name: name, Id: id}
-	users[id] = client
-	return client
-}
 
 func NewTask(name string, description string) *Task{
 	task := &Task{Id: nextTaskId, Name: name, Description: description, Complete: false}

@@ -7,6 +7,8 @@ package main
 import "net/http"
 import "strconv"
 import "context"
+import "time"
+import "fmt"
 
 type ContextKey string
 const ContextKeyTable ContextKey = "table"
@@ -17,6 +19,17 @@ func GetUserID(r *http.Request) int{
 	idStr := r.Header.Get("X-ID")
     id, _ := strconv.Atoi(idStr)
     return id
+}
+
+func MiddleWareLogger(next http.HandlerFunc) http.HandlerFunc{
+	return func(w http.ResponseWriter, r *http.Request){
+		fmt.Printf("[%s] %s %s\n",
+			time.Now().Format("23:59:59"),
+			r.Method,
+			r.URL.Path,
+		)
+		next(w, r)
+	}
 }
 
 func MiddleWareCheckTableOwner(next http.HandlerFunc) http.HandlerFunc{
