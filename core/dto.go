@@ -32,3 +32,9 @@ type PatchTaskRequest struct{
 	Description 	*string		`json:"description"`
 	Complete 		*bool 		`json:"complete"`
 }
+
+//RESPONCE | from server
+
+type StatusCheckResponse struct{
+	IsWork bool `json:"is_work"`
+}

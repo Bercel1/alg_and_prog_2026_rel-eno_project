@@ -5,7 +5,7 @@ package main
 // that can be found in the LICENSE file.
 
 //######################
-//####  Core v3.11  ####
+//####  Core v3.12  ####
 //######################
 
 import "net/http"
@@ -37,7 +37,7 @@ func main(){
 	mux.HandleFunc("PATCH /tables/{table_id}/columns/{col_id}/tasks/{task_id}", MiddleWareLogger(MiddleWareCheckTableOwner(MiddleWareGetCol(MiddleWareGetTask(PatchTask)))))
 	
 	// others
-	mux.HandleFunc("GET /status", GetStatus)
+	mux.HandleFunc("GET /status", MiddleWareLogger(GetStatus))
 
 
 	fmt.Println("Server starting on :8080")
