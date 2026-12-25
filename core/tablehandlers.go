@@ -16,7 +16,8 @@ func GetAllTables(w http.ResponseWriter, r *http.Request){
 			res = append(res, table)
 		}
 	}
-	
+
+	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(res)
 }
 

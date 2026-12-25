@@ -91,3 +91,8 @@ curl -X DELETE http://localhost:8080/tables/0/columns/0/tasks/0 -H "X-ID: 0"
 
 curl -X PATCH http://localhost:8080/tables/0/columns/0/tasks/0 -H "X-ID: 0" \
 -H "Content-Type: application/json" -d '{"name": "task-0-PATCH", "description": "2PATCH!", "complete": true}' 
+
+
+Узнать жив ли сервер
+
+curl -X GET http://localhost:8080/status 

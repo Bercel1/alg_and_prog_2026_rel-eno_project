@@ -29,7 +29,7 @@ func DoACol(w http.ResponseWriter, r *http.Request){
 	col := NewColumn(req.ColName)
 	table.Cols = append(table.Cols, col)
 	
-	w.WriteHeader(http.StatusOK)
+	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(col)
 }
 
@@ -50,13 +50,14 @@ func DeleteCol(w http.ResponseWriter, r *http.Request){
 	for i := 0; i < len(table.Cols); i ++{
 		if table.Cols[i] == col{
 			colId = i
+			break
 		}
 	}
 	table.Cols = append(table.Cols[:colId], table.Cols[colId+1:]...)
 	w.WriteHeader(204)
 }
 
-func RanameCol(w http.ResponseWriter, r *http.Request){	
+func RenameCol(w http.ResponseWriter, r *http.Request){	
 	var req RenameColumnRequest
 	
 	err := json.NewDecoder(r.Body).Decode(&req)
