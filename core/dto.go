@@ -7,31 +7,31 @@ package main
 // REQUEST | from client 
 
 type CreateTableRequest struct{
-	TableName 	string 	`json:"name"`
+	TableName 	Column 	`json:"name"`
 }
 
 type RenameTableRequest struct{
-	TableName *string `json:"name"`
+	TableName *Column `json:"name"`
 }
 
 type CreateCollumRequest struct{
-	ColName string `json:"name"`
+	ColName Column `json:"name"`
 }
 
 type RenameCollumRequest struct{
-	ColName *string `json:"name"`
+	ColName *Column `json:"name"`
 }
 
 type CreateTaskRequest struct{
-	TaskName			string 	`json:"name"`
-	TaskDescription 	*string	`json:"description"`
+	TaskName			Column 	`json:"name"`
+	TaskDescription 	*Column	`json:"description"`
 }
 
 type RedactTaskRequest struct{
 	UserID 		*int 	`json:"user_id"`
 	TableID 	*int 	`json:"table_id"`
-	Name		*string 	`json:"name"`
-	Description *string	`json:"description"`
+	Name		*Column 	`json:"name"`
+	Description *Column	`json:"description"`
 }
 
 // RESPONSE | from server
@@ -39,11 +39,11 @@ type RedactTaskRequest struct{
 type TaskResponse struct{
 	ID 			int 	`json:"id"`
 	TableID 	int 	`json:"table_id"`
-	Name		string 	`json:"name"`
-	Description string	`json:"description"`
+	Name		Column 	`json:"name"`
+	Description Column	`json:"description"`
 	Complete	bool	`json:"complete"`
 }
 
 type ErrorResponse struct{
-	Error string `json:"error"`
+	Error Column `json:"error"`
 }

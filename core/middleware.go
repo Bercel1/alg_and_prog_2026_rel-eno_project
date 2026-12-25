@@ -8,15 +8,28 @@ import "net/http"
 import "strconv"
 import "context"
 
+type ContextKey Column
+const ContextKeyTable ContextKey = "table"
+const ContextKeyCol ContextKey = "col"
+const ContextKeyTask ContextKey = "task"
+
+func GetUserID(r *http.Request) int{
+	idStr := r.Header.Get("X-ID")
+    id, _ := strconv.Atoi(idStr)
+    return id
+}
+
 func MiddleWareCheckTableOwner(next http.HandlerFunc) http.HandlerFunc{
 	return func(w http.ResponseWriter, r *http.Request){
         tableID, err := strconv.Atoi(r.PathValue("table_id"))
-		table := Tables[tableID]
 		
 		if err != nil {
 			http.Error(w, "Bad ID", 400)
 			return
 		}
+		
+		table := Tables[tableID]
+		
 		if table == nil || table.User_id != GetUserID(r){
 			http.Error(w, "Not found", 404)
 			return
@@ -52,5 +65,30 @@ func MiddleWareGetCol(next http.HandlerFunc) http.HandlerFunc{
 		
 		newReq := r.WithContext(ctx)
 		next(w, newReq)
+	}
+}
+
+func MiddleWareGetTask(next http.HandlerFunc) http.HandlerFunc{
+	return func(w http.ResponseWriter, r *http.Request){
+		col := r.Context().Value(ContextKeyCol).(*Column)
+		
+		taskId, err := strconv.Atoi(r.PathValue("task_id"))
+		
+		if err != nil {
+			http.Error(w, "Bad ID", 400)
+			return
+		}
+			
+		if taskId >= len(col.Tasks){
+			http.Error(w, "Bad ID", 400)
+			return
+		}
+		
+		task := col.Tasks[taskId]
+		
+		ctx := context.WithValue(r.Context(), ContextKeyTask, task)
+		
+		newReq := r.WithContext(ctx)
+		next(w, newReq)	
 	}
 }

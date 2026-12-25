@@ -7,26 +7,33 @@ package main
 var users = make(map[int]*Client)
 var Tables = make(map[int]*Table)
 
-func NewClient(name string) *Client{
-	var id int = len(users)
-	client := &Client{Name: name, Id: id}
-	users[id] = client
-	return client
-}
+var nextTableId int
+var nextColId 	int
+var nextTaskId	int
+
+// func NewClient(name string) *Client{
+	// var id int = len(users)
+	// client := &Client{Name: name, Id: id}
+	// users[id] = client
+	// return client
+// }
 
 func NewTask(name string, description string) *Task{
-	task := &Task{Name: name, Description: description, Complete: false}
+	task := &Task{Id: nextTaskId, Name: name, Description: description, Complete: false}
+	nextTaskId ++
 	return task
 }
 
-func NewCollum(name string) *Collum{
-	return &Collum{Name: name, Tasks: []*Task{}}
+func NewColumn(name string) *Column{
+	col := &Column{Id: nextColId, Name: name, Tasks: []*Task{} }
+	nextColId ++
+	return col
 }
 
 func NewTable(user_id int, name string) *Table{
-	var id int = len(Tables) 
-	table := &Table{Id: id, User_id: user_id, Name: name, Cols: []*Collum{} }
-	Tables[id] = table
+	table := &Table{Id: nextTableId, User_id: user_id, Name: name, Cols: []*Column{} }
+	Tables[nextTableId] = table
+	nextTableId ++
 	return table
 }
 

@@ -7,11 +7,12 @@ GET /tables/{table_id} - получить информацию о конкрет
 PATCH /tables/{table_id} - изменить информацию о конкретныом проекте
 DELETE /tables/{table_id} - Удалить проект
 
-GET /tables/{table_id}/collums - Получить все колонки 
-POST /tables/{table_id}/collums - Создать колонку
-GET /tables/{table_id}/collums/{col_id} - Взять определённую колонку
-DELETE /tables/{table_id}/collums/{col_id} - Удалить колонку
-PATCH /tables/{table_id}/collums/{col_id} - Переименовать определённую колонку
+GET /tables/{table_id}/columns - Получить все колонки 
+POST /tables/{table_id}/columns - Создать колонку
+GET /tables/{table_id}/columns/{col_id} - Взять определённую колонку
+DELETE /tables/{table_id}/columns/{col_id} - Удалить колонку
+PATCH /tables/{table_id}/columns/{col_id} - Переименовать определённую колонку
 
-GET /tables/{table_id}/collums/{col_id}/tasks - Получить все задания в колонке
-POST /tables/{table_id}/collums/{col_id}/tasks - Создать задание
+GET /tables/{table_id}/columns/{col_id}/tasks - Получить все задания в колонке
+POST /tables/{table_id}/columns/{col_id}/tasks - Создать задание
+GET /tables/{table_id}/columns/{col_id}/tasks/{task_id} - взять определённое задание

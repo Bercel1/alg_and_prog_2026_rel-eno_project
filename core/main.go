@@ -5,7 +5,7 @@ package main
 // that can be found in the LICENSE file.
 
 //#####################
-//####  Core v3.7  ####
+//####  Core v3.8  ####
 //#####################
 
 import "net/http"
@@ -21,17 +21,19 @@ func main(){
 	mux.HandleFunc("PATCH /tables/{table_id}", MiddleWareCheckTableOwner(RenameTable))
 	
 	// cols 
-	mux.HandleFunc("GET /tables/{table_id}/collums", MiddleWareCheckTableOwner(GetAllCols))
-	mux.HandleFunc("POST /tables/{table_id}/collums", MiddleWareCheckTableOwner(DoACol))
-	mux.HandleFunc("GET /tables/{table_id}/collums/{col_id}", MiddleWareCheckTableOwner(MiddleWareGetCol(GetACol)))
-	mux.HandleFunc("DELETE /tables/{table_id}/collums/{col_id}", MiddleWareCheckTableOwner(MiddleWareGetCol(DeleteCol)))
-	mux.HandleFunc("PATCH /tables/{table_id}/collums/{col_id}", MiddleWareCheckTableOwner(MiddleWareGetCol(RanameCol)))
+	mux.HandleFunc("GET /tables/{table_id}/columns", MiddleWareCheckTableOwner(GetAllCols))
+	mux.HandleFunc("POST /tables/{table_id}/columns", MiddleWareCheckTableOwner(DoACol))
+	mux.HandleFunc("GET /tables/{table_id}/columns/{col_id}", MiddleWareCheckTableOwner(MiddleWareGetCol(GetACol)))
+	mux.HandleFunc("DELETE /tables/{table_id}/columns/{col_id}", MiddleWareCheckTableOwner(MiddleWareGetCol(DeleteCol)))
+	mux.HandleFunc("PATCH /tables/{table_id}/columns/{col_id}", MiddleWareCheckTableOwner(MiddleWareGetCol(RanameCol)))
 
 	//tasks 
-	mux.HandleFunc("GET /tables/{table_id}/collums/{col_id}/tasks", MiddleWareCheckTableOwner(MiddleWareGetCol(GetAllTasks)))
-	mux.HandleFunc("POST /tables/{table_id}/collums/{col_id}/tasks", MiddleWareCheckTableOwner(MiddleWareGetCol(DoATask)))
+	mux.HandleFunc("GET /tables/{table_id}/columns/{col_id}/tasks", MiddleWareCheckTableOwner(MiddleWareGetCol(GetAllTasks)))
+	mux.HandleFunc("POST /tables/{table_id}/columns/{col_id}/tasks", MiddleWareCheckTableOwner(MiddleWareGetCol(DoATask)))
+	mux.HandleFunc("GET /tables/{table_id}/columns/{col_id}/tasks/{task_id}", MiddleWareCheckTableOwner(MiddleWareGetCol(MiddleWareGetTask(GetATask))))
+	// mux.HandleFunc("DELETE /tables/{table_id}/columns/{col_id}/tasks", MiddleWareCheckTableOwner(MiddleWareGetCol(MiddleWareGetTask(DeleteTask))))
+	// mux.HandleFunc("PATCH /tables/{table_id}/columns/{col_id}/tasks", MiddleWareCheckTableOwner(MiddleWareGetCol(MiddleWareGetTask(PatchTask))))
 	
-	// mux.HandleFunc("POST /tables/{table_id}/tasks", DoATask)
 
 	http.ListenAndServe(":8080", mux)
 	
