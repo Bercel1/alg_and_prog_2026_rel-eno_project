@@ -5,7 +5,7 @@ package main
 // that can be found in the LICENSE file.
 
 //#####################
-//####  Core v3.8  ####
+//####  Core v3.9  ####
 //#####################
 
 import "net/http"
@@ -31,8 +31,8 @@ func main(){
 	mux.HandleFunc("GET /tables/{table_id}/columns/{col_id}/tasks", MiddleWareCheckTableOwner(MiddleWareGetCol(GetAllTasks)))
 	mux.HandleFunc("POST /tables/{table_id}/columns/{col_id}/tasks", MiddleWareCheckTableOwner(MiddleWareGetCol(DoATask)))
 	mux.HandleFunc("GET /tables/{table_id}/columns/{col_id}/tasks/{task_id}", MiddleWareCheckTableOwner(MiddleWareGetCol(MiddleWareGetTask(GetATask))))
-	// mux.HandleFunc("DELETE /tables/{table_id}/columns/{col_id}/tasks", MiddleWareCheckTableOwner(MiddleWareGetCol(MiddleWareGetTask(DeleteTask))))
-	// mux.HandleFunc("PATCH /tables/{table_id}/columns/{col_id}/tasks", MiddleWareCheckTableOwner(MiddleWareGetCol(MiddleWareGetTask(PatchTask))))
+	mux.HandleFunc("DELETE /tables/{table_id}/columns/{col_id}/tasks/{task_id}", MiddleWareCheckTableOwner(MiddleWareGetCol(MiddleWareGetTask(DeleteTask))))
+	mux.HandleFunc("PATCH /tables/{table_id}/columns/{col_id}/tasks/{task_id}", MiddleWareCheckTableOwner(MiddleWareGetCol(MiddleWareGetTask(PatchTask))))
 	
 
 	http.ListenAndServe(":8080", mux)

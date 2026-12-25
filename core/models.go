@@ -5,26 +5,26 @@ package main
 // that can be found in the LICENSE file.
 
 type Task struct{
-	Id 			Column
+	Id 			int
 	Name 		string
 	Description string
 	Complete 	bool
 }
 
 type Table struct{
-	Id 			Column
-	User_id 	Column
+	Id 			int
+	User_id 	int
 	Name 		string
 	Cols 		[]*Column
 }
 
 type Column struct{
-	Id 		Column
+	Id 		int
 	Name 	string
 	Tasks 	[]*Task
 }
 
-// type Client struct{
-	// Name string
-	// Id Column
-// }
+type Client struct{
+	Name string
+	Id int
+}

@@ -7,43 +7,28 @@ package main
 // REQUEST | from client 
 
 type CreateTableRequest struct{
-	TableName 	Column 	`json:"name"`
+	TableName 	string 	`json:"name"`
 }
 
 type RenameTableRequest struct{
-	TableName *Column `json:"name"`
+	TableName *string `json:"name"`
 }
 
-type CreateCollumRequest struct{
-	ColName Column `json:"name"`
+type CreateColumnRequest struct{
+	ColName string `json:"name"`
 }
 
-type RenameCollumRequest struct{
-	ColName *Column `json:"name"`
+type RenameColumnRequest struct{
+	ColName *string `json:"name"`
 }
 
 type CreateTaskRequest struct{
-	TaskName			Column 	`json:"name"`
-	TaskDescription 	*Column	`json:"description"`
+	TaskName			string 	`json:"name"`
+	TaskDescription 	*string	`json:"description"`
 }
 
-type RedactTaskRequest struct{
-	UserID 		*int 	`json:"user_id"`
-	TableID 	*int 	`json:"table_id"`
-	Name		*Column 	`json:"name"`
-	Description *Column	`json:"description"`
-}
-
-// RESPONSE | from server
-
-type TaskResponse struct{
-	ID 			int 	`json:"id"`
-	TableID 	int 	`json:"table_id"`
-	Name		Column 	`json:"name"`
-	Description Column	`json:"description"`
-	Complete	bool	`json:"complete"`
-}
-
-type ErrorResponse struct{
-	Error Column `json:"error"`
+type PatchTaskRequest struct{
+	Name			*string 	`json:"name"`
+	Description 	*string		`json:"description"`
+	Complete 		*bool 		`json:"complete"`
 }

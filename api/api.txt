@@ -1,4 +1,4 @@
-API v2412-2
+API v2512
 
 GET tables - все проекты
 
@@ -16,3 +16,5 @@ PATCH /tables/{table_id}/columns/{col_id} - Переименовать опре�
 GET /tables/{table_id}/columns/{col_id}/tasks - Получить все задания в колонке
 POST /tables/{table_id}/columns/{col_id}/tasks - Создать задание
 GET /tables/{table_id}/columns/{col_id}/tasks/{task_id} - взять определённое задание
+DELETE /tables/{table_id}/columns/{col_id}/tasks/{task_id} - Удалить задание
+PATCH /tables/{table_id}/columns/{col_id}/tasks/{task_id} - изменить задание

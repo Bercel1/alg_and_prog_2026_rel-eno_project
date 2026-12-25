@@ -8,7 +8,7 @@ import "net/http"
 import "strconv"
 import "context"
 
-type ContextKey Column
+type ContextKey string
 const ContextKeyTable ContextKey = "table"
 const ContextKeyCol ContextKey = "col"
 const ContextKeyTask ContextKey = "task"
@@ -31,15 +31,13 @@ func MiddleWareCheckTableOwner(next http.HandlerFunc) http.HandlerFunc{
 		table := Tables[tableID]
 		
 		if table == nil || table.User_id != GetUserID(r){
-			http.Error(w, "Not found", 404)
+			http.Error(w, "Table not found", 404)
 			return
 		}
 		
 		ctx := context.WithValue(r.Context(), ContextKeyTable, table)
 		
-		newReq := r.WithContext(ctx)
-		
-		next(w, newReq)
+		next(w, r.WithContext(ctx))
 	}
 }
 
@@ -54,17 +52,21 @@ func MiddleWareGetCol(next http.HandlerFunc) http.HandlerFunc{
 			return
 		}
 			
-		if colId >= len(table.Cols){
-			http.Error(w, "Bad ID", 400)
+		var col *Column
+		for _, i := range table.Cols{
+			if colId == i.Id{
+				col = i
+				break
+			}
+		}
+		if col == nil {
+			http.Error(w, "Column not found", 404)
 			return
 		}
 		
-		col := table.Cols[colId]
-		
 		ctx := context.WithValue(r.Context(), ContextKeyCol, col)
 		
-		newReq := r.WithContext(ctx)
-		next(w, newReq)
+		next(w, r.WithContext(ctx))
 	}
 }
 
@@ -79,16 +81,22 @@ func MiddleWareGetTask(next http.HandlerFunc) http.HandlerFunc{
 			return
 		}
 			
-		if taskId >= len(col.Tasks){
-			http.Error(w, "Bad ID", 400)
+		var task *Task
+		
+		for _, i := range col.Tasks{
+			if taskId == i.Id{
+				task = i
+				break
+			}
+		}
+		
+		if task == nil{
+			http.Error(w, "Task not found", 404)
 			return
 		}
 		
-		task := col.Tasks[taskId]
-		
 		ctx := context.WithValue(r.Context(), ContextKeyTask, task)
 		
-		newReq := r.WithContext(ctx)
-		next(w, newReq)	
+		next(w, r.WithContext(ctx))	
 	}
 }

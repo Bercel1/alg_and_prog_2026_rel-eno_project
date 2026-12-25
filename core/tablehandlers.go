@@ -6,7 +6,6 @@ package main
 
 import "net/http"
 import "encoding/json"
-import "strconv"
 
 func GetAllTables(w http.ResponseWriter, r *http.Request){
 

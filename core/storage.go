@@ -11,12 +11,12 @@ var nextTableId int
 var nextColId 	int
 var nextTaskId	int
 
-// func NewClient(name string) *Client{
-	// var id int = len(users)
-	// client := &Client{Name: name, Id: id}
-	// users[id] = client
-	// return client
-// }
+func NewClient(name string) *Client{
+	var id int = len(users)
+	client := &Client{Name: name, Id: id}
+	users[id] = client
+	return client
+}
 
 func NewTask(name string, description string) *Task{
 	task := &Task{Id: nextTaskId, Name: name, Description: description, Complete: false}
