@@ -11,8 +11,15 @@ func GetAllTables(w http.ResponseWriter, r *http.Request) {
 
 	res := []*Table{}
 
+	user, err := GetUserID(r)
+		
+	if err != nil{
+		http.Error(w, "X-ID is missing or invalid", 400)
+		return
+	}
+
 	for _, table := range Tables {
-		if table.User_id == GetUserID(r) {
+		if table.User_id == user {
 			res = append(res, table)
 		}
 	}
@@ -30,8 +37,13 @@ func DoATable(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Invalid JSON", 400)
 		return
 	}
-
-	table := NewTable(GetUserID(r), req.TableName)
+	user, err := GetUserID(r)
+		
+	if err != nil{
+		http.Error(w, "X-ID is missing or invalid", 400)
+		return
+	}
+	table := NewTable(user, req.TableName)
 
 	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(table)

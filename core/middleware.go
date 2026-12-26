@@ -30,10 +30,19 @@ func init() {
 	}
 }
 
-func GetUserID(r *http.Request) int {
+func GetUserID(r *http.Request) (int, error) {
 	idStr := r.Header.Get("X-ID")
-	id, _ := strconv.Atoi(idStr)
-	return id
+	if idStr == ""{
+		return 0, fmt.Errorf("X-ID missing")
+	}
+	
+	id, err := strconv.Atoi(idStr)
+	
+	if err != nil{
+		return 0, fmt.Errorf("invalid X-ID %v", err)
+	}
+	
+	return id, nil
 }
 
 type StatusWriter struct {
@@ -76,7 +85,14 @@ func MiddleWareCheckTableOwner(next http.HandlerFunc) http.HandlerFunc {
 
 		table := Tables[tableID]
 
-		if table == nil || table.User_id != GetUserID(r) {
+		user, err := GetUserID(r)
+		
+		if err != nil{
+			http.Error(w, "X-ID is missing or invalid", 400)
+			return
+		}
+	
+		if table == nil || table.User_id != user {
 			http.Error(w, "Table not found", 404)
 			return
 		}

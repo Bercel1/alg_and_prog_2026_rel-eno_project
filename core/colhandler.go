@@ -44,15 +44,12 @@ func DeleteCol(w http.ResponseWriter, r *http.Request) {
 	table := r.Context().Value(ContextKeyTable).(*Table)
 	col := r.Context().Value(ContextKeyCol).(*Column)
 
-	var colId int
-
-	for i := 0; i < len(table.Cols); i++ {
-		if table.Cols[i] == col {
-			colId = i
+	for i, t := range table.Cols{
+		if t == col{
+			table.Cols = append(table.Cols[:i], table.Cols[i+1:]...)
 			break
 		}
 	}
-	table.Cols = append(table.Cols[:colId], table.Cols[colId+1:]...)
 	w.WriteHeader(204)
 }
 
