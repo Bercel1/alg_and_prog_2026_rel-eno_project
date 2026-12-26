@@ -21,14 +21,31 @@ func GetUserID(r *http.Request) int{
     return id
 }
 
+type StatusWriter struct{
+	http.ResponseWriter
+	Status int
+}
+
+func (w *StatusWriter) WriteHeader(code int){
+	w.Status = code 
+	w.ResponseWriter.WriteHeader(code)
+}
+
 func MiddleWareLogger(next http.HandlerFunc) http.HandlerFunc{
 	return func(w http.ResponseWriter, r *http.Request){
-		fmt.Printf("[%s] %s %s\n",
-			time.Now().Format("23:59:59"),
+		start := time.Now()
+		
+		sw := &StatusWriter{ResponseWriter: w, Status: 200}
+		
+		next(sw, r)
+		
+		fmt.Printf("[%s] %s %s  Code: %v %v\n",
+			time.Now().Format("15:04:05 02-01-2006"),
 			r.Method,
 			r.URL.Path,
+			sw.Status,
+			time.Since(start),
 		)
-		next(w, r)
 	}
 }
 
