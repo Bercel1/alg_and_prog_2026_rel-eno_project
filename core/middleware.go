@@ -9,11 +9,25 @@ import "strconv"
 import "context"
 import "time"
 import "fmt"
+import "os"
 
 type ContextKey string
 const ContextKeyTable ContextKey = "table"
 const ContextKeyCol ContextKey = "col"
 const ContextKeyTask ContextKey = "task"
+
+var file *os.File
+
+func init(){
+	os.MkdirAll("./logs", 0755)
+	var err error
+	file, err = os.OpenFile("./logs/server.log", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+	
+	if err != nil{
+		fmt.Printf("Failed to start server: logger is dead   %v\n", err)
+		os.Exit(1)
+	}
+}
 
 func GetUserID(r *http.Request) int{
 	idStr := r.Header.Get("X-ID")
@@ -38,14 +52,15 @@ func MiddleWareLogger(next http.HandlerFunc) http.HandlerFunc{
 		sw := &StatusWriter{ResponseWriter: w, Status: 200}
 		
 		next(sw, r)
-		
-		fmt.Printf("[%s] %s %s  Code: %v %v\n",
+		logStr := fmt.Sprintf("[%s] %s %s  Code: %v %v\n",
 			time.Now().Format("15:04:05 02-01-2006"),
 			r.Method,
 			r.URL.Path,
 			sw.Status,
 			time.Since(start),
 		)
+		fmt.Print(logStr)
+		fmt.Fprintf(file, logStr)
 	}
 }
 
