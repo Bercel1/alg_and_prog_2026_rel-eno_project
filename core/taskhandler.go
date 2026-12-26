@@ -7,51 +7,51 @@ package main
 import "net/http"
 import "encoding/json"
 
-func GetAllTasks(w http.ResponseWriter, r *http.Request){
+func GetAllTasks(w http.ResponseWriter, r *http.Request) {
 	col := r.Context().Value(ContextKeyCol).(*Column)
-	
+
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(col.Tasks)
 }
 
-func DoATask(w http.ResponseWriter, r *http.Request){
+func DoATask(w http.ResponseWriter, r *http.Request) {
 	var req CreateTaskRequest
-	
+
 	err := json.NewDecoder(r.Body).Decode(&req)
-	
-	if err != nil{
+
+	if err != nil {
 		http.Error(w, "Invalid JSON", 400)
 		return
 	}
-	
+
 	col := r.Context().Value(ContextKeyCol).(*Column)
-	
+
 	desc := ""
-	if req.TaskDescription != nil{
+	if req.TaskDescription != nil {
 		desc = *req.TaskDescription
 	}
-	
+
 	task := NewTask(req.TaskName, desc)
-	
+
 	col.Tasks = append(col.Tasks, task)
-	
+
 	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(task)
 }
 
-func GetATask(w http.ResponseWriter, r *http.Request){
+func GetATask(w http.ResponseWriter, r *http.Request) {
 	task := r.Context().Value(ContextKeyTask).(*Task)
-	
+
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(task)
 }
 
-func DeleteTask(w http.ResponseWriter, r *http.Request){
+func DeleteTask(w http.ResponseWriter, r *http.Request) {
 	task := r.Context().Value(ContextKeyTask).(*Task)
 	col := r.Context().Value(ContextKeyCol).(*Column)
-	
-	for i, t := range col.Tasks{
-		if t == task{
+
+	for i, t := range col.Tasks {
+		if t == task {
 			col.Tasks = append(col.Tasks[:i], col.Tasks[i+1:]...)
 			break
 		}
@@ -59,25 +59,25 @@ func DeleteTask(w http.ResponseWriter, r *http.Request){
 	w.WriteHeader(http.StatusNoContent)
 }
 
-func PatchTask(w http.ResponseWriter, r *http.Request){
+func PatchTask(w http.ResponseWriter, r *http.Request) {
 	var req PatchTaskRequest
-	
+
 	err := json.NewDecoder(r.Body).Decode(&req)
-	
-	if err != nil{
+
+	if err != nil {
 		http.Error(w, "Invalid JSON", 400)
 		return
 	}
-	
+
 	task := r.Context().Value(ContextKeyTask).(*Task)
-	
-	if req.Name != nil{
+
+	if req.Name != nil {
 		task.Name = *req.Name
 	}
-	if req.Description != nil{
+	if req.Description != nil {
 		task.Description = *req.Description
 	}
-	if req.Complete != nil{
+	if req.Complete != nil {
 		task.Complete = *req.Complete
 	}
 	w.WriteHeader(http.StatusOK)

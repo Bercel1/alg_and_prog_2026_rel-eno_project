@@ -7,48 +7,47 @@ package main
 import "net/http"
 import "encoding/json"
 
-func GetAllCols(w http.ResponseWriter, r *http.Request){
+func GetAllCols(w http.ResponseWriter, r *http.Request) {
 	table := r.Context().Value(ContextKeyTable).(*Table)
 
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(table.Cols)
 }
 
-func DoACol(w http.ResponseWriter, r *http.Request){
+func DoACol(w http.ResponseWriter, r *http.Request) {
 	table := r.Context().Value(ContextKeyTable).(*Table)
-	
+
 	var req CreateColumnRequest
-	
+
 	err := json.NewDecoder(r.Body).Decode(&req)
-	
-	if err != nil{
+
+	if err != nil {
 		http.Error(w, "Invalid JSON", 400)
 		return
 	}
-	
+
 	col := NewColumn(req.ColName)
 	table.Cols = append(table.Cols, col)
-	
+
 	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(col)
 }
 
-func GetACol(w http.ResponseWriter, r *http.Request){
+func GetACol(w http.ResponseWriter, r *http.Request) {
 	col := r.Context().Value(ContextKeyCol).(*Column)
-	
 
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(col)
 }
 
-func DeleteCol(w http.ResponseWriter, r *http.Request){
+func DeleteCol(w http.ResponseWriter, r *http.Request) {
 	table := r.Context().Value(ContextKeyTable).(*Table)
 	col := r.Context().Value(ContextKeyCol).(*Column)
-	
+
 	var colId int
-	
-	for i := 0; i < len(table.Cols); i ++{
-		if table.Cols[i] == col{
+
+	for i := 0; i < len(table.Cols); i++ {
+		if table.Cols[i] == col {
 			colId = i
 			break
 		}
@@ -57,19 +56,19 @@ func DeleteCol(w http.ResponseWriter, r *http.Request){
 	w.WriteHeader(204)
 }
 
-func RenameCol(w http.ResponseWriter, r *http.Request){	
+func RenameCol(w http.ResponseWriter, r *http.Request) {
 	var req RenameColumnRequest
-	
+
 	err := json.NewDecoder(r.Body).Decode(&req)
-	
-	if err != nil{
+
+	if err != nil {
 		http.Error(w, "Invalid JSON", 400)
 		return
 	}
-	
+
 	col := r.Context().Value(ContextKeyCol).(*Column)
-	
-	if req.ColName != nil{
+
+	if req.ColName != nil {
 		col.Name = *req.ColName
 	}
 

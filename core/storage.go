@@ -7,25 +7,24 @@ package main
 var Tables = make(map[int]*Table)
 
 var nextTableId int
-var nextColId 	int
-var nextTaskId	int
+var nextColId int
+var nextTaskId int
 
-func NewTask(name string, description string) *Task{
+func NewTask(name string, description string) *Task {
 	task := &Task{Id: nextTaskId, Name: name, Description: description, Complete: false}
-	nextTaskId ++
+	nextTaskId++
 	return task
 }
 
-func NewColumn(name string) *Column{
-	col := &Column{Id: nextColId, Name: name, Tasks: []*Task{} }
-	nextColId ++
+func NewColumn(name string) *Column {
+	col := &Column{Id: nextColId, Name: name, Tasks: []*Task{}}
+	nextColId++
 	return col
 }
 
-func NewTable(user_id int, name string) *Table{
-	table := &Table{Id: nextTableId, User_id: user_id, Name: name, Cols: []*Column{} }
+func NewTable(user_id int, name string) *Table {
+	table := &Table{Id: nextTableId, User_id: user_id, Name: name, Cols: []*Column{}}
 	Tables[nextTableId] = table
-	nextTableId ++
+	nextTableId++
 	return table
 }
-
