@@ -4,9 +4,9 @@ package main
 // Use of this source code is governed by the MIT license
 // that can be found in the LICENSE file.
 
-//######################
-//####  Core v3.15  ####
-//######################
+//#####################
+//####  Core v4.1  ####
+//#####################
 
 import "net/http"
 import "fmt"
