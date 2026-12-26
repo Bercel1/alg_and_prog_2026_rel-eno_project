@@ -5,15 +5,18 @@ package main
 // that can be found in the LICENSE file.
 
 //#####################
-//####  Core v4.2  ####
+//####  Core v4.3  ####
 //#####################
 
 import "net/http"
 import "fmt"
 import "os"
 
-func main() {	
-	db, err := NewRepository("./db")
+var db *Repository
+
+func main() {
+	var err error
+	db, err = NewRepository("./data/db.sqlite3")
 	
 	if err != nil{
 		fmt.Printf("Failed to connect db: %v\n", err)

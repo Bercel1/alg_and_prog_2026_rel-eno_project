@@ -10,7 +10,7 @@ import _ "modernc.org/sqlite"
 import "os"
 
 func init() {
-	os.MkdirAll("./bd", 0755)
+	os.MkdirAll("./data", 0755)
 }
 
 type Repository struct{
@@ -43,7 +43,7 @@ func (repo *Repository) RepositoryClose() error{
 }
 
 func (repo *Repository) RepositoryInit() error{
-	req := `
+	query := `
 	CREATE TABLE IF NOT EXISTS tables (
 		id INTEGER PRIMARY KEY AUTOINCREMENT,
 		user_id INTEGER NOT NULL,
@@ -66,6 +66,33 @@ func (repo *Repository) RepositoryInit() error{
 		FOREIGN KEY (col_id) REFERENCES columns(id) ON DELETE CASCADE
 	);
 	`
-	_, err := repo.DB.Exec(req)
+	_, err := repo.DB.Exec(query)
 	return err
+}
+
+func (repo *Repository) InsertTable(table *Table) (int, error) {
+	query := ` INSERT INTO tables (name, user_id)
+		VALUES ($1, $2) RETURNING id`
+		
+	var pk int 
+	err := repo.DB.QueryRow(query, table.Name, table.User_id).Scan(&pk)
+	return pk, err
+}
+
+func (repo *Repository) InsertCol(col *Column, table *Table) (int, error) {
+	query := ` INSERT INTO columns (table_id, name)
+		VALUES ($1, $2) RETURNING id`
+		
+	var pk int 
+	err := repo.DB.QueryRow(query, table.Id, col.Name).Scan(&pk)
+	return pk, err
+}
+
+func (repo *Repository) InsertTask(task *Task, col *Column) (int, error) {
+	query := ` INSERT INTO tasks (col_id, name, description)
+		VALUES ($1, $2, $3) RETURNING id`
+		
+	var pk int 
+	err := repo.DB.QueryRow(query, col.Id, task.Name, task.Description).Scan(&pk)
+	return pk, err
 }

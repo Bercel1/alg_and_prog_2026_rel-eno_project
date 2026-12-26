@@ -29,6 +29,14 @@ func DoACol(w http.ResponseWriter, r *http.Request) {
 	col := NewColumn(req.ColName)
 	table.Cols = append(table.Cols, col)
 
+	var pk int
+	pk, err = db.InsertCol(col, table)
+	if err != nil {
+		http.Error(w, "db error", 500)
+		return
+	}
+	col.Id = pk
+
 	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(col)
 }

@@ -33,6 +33,14 @@ func DoATask(w http.ResponseWriter, r *http.Request) {
 
 	task := NewTask(req.TaskName, desc)
 
+	var pk int
+	pk, err = db.InsertTask(task, col)
+	if err != nil {
+		http.Error(w, "db error", 500)
+		return
+	}
+	task.Id = pk
+	
 	col.Tasks = append(col.Tasks, task)
 
 	w.WriteHeader(http.StatusCreated)

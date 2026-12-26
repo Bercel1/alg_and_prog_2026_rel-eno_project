@@ -7,23 +7,19 @@ package main
 var Tables = make(map[int]*Table)
 
 var nextTableId int
-var nextColId int
-var nextTaskId int
 
 func NewTask(name string, description string) *Task {
-	task := &Task{Id: nextTaskId, Name: name, Description: description, Complete: false}
-	nextTaskId++
+	task := &Task{Name: name, Description: description, Complete: false}
 	return task
 }
 
 func NewColumn(name string) *Column {
-	col := &Column{Id: nextColId, Name: name, Tasks: []*Task{}}
-	nextColId++
+	col := &Column{Name: name, Tasks: []*Task{}}
 	return col
 }
 
 func NewTable(user_id int, name string) *Table {
-	table := &Table{Id: nextTableId, User_id: user_id, Name: name, Cols: []*Column{}}
+	table := &Table{User_id: user_id, Name: name, Cols: []*Column{}}
 	Tables[nextTableId] = table
 	nextTableId++
 	return table
