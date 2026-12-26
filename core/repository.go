@@ -6,7 +6,12 @@ package main
 
 import "fmt"
 import "database/sql"
-//import "modernc.org/sqlite"
+import _ "modernc.org/sqlite"
+import "os"
+
+func init() {
+	os.MkdirAll("./bd", 0755)
+}
 
 type Repository struct{
 	DB *sql.DB
@@ -16,13 +21,51 @@ func NewRepository(dbPath string) (*Repository, error){
 	db, err := sql.Open("sqlite", dbPath)
 	
 	if err != nil{
-		return nil, fmt.Errorf("failed DB launch %v", err)
+		return nil, fmt.Errorf("failed DB launch %w", err)
+	}
+	
+	err = db.Ping()
+	if err != nil{
+		return nil, fmt.Errorf("failed DB ping %w", err)
 	}
 	
 	repo := Repository{DB: db}
+	
+	err = repo.RepositoryInit()
+	if err != nil{
+		return nil, fmt.Errorf("failed DB init %w", err)
+	}
 	return &repo, nil
 }
 
 func (repo *Repository) RepositoryClose() error{
 	return repo.DB.Close()
+}
+
+func (repo *Repository) RepositoryInit() error{
+	req := `
+	CREATE TABLE IF NOT EXISTS tables (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		user_id INTEGER NOT NULL,
+		name TEXT NOT NULL
+	);
+
+	CREATE TABLE IF NOT EXISTS columns (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		table_id INTEGER NOT NULL,
+		name TEXT NOT NULL,
+		FOREIGN KEY (table_id) REFERENCES tables(id) ON DELETE CASCADE
+	);
+
+	CREATE TABLE IF NOT EXISTS tasks (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		col_id INTEGER NOT NULL,
+		name TEXT NOT NULL,
+		description TEXT NOT NULL DEFAULT '',
+		complete BOOLEAN NOT NULL DEFAULT 0,
+		FOREIGN KEY (col_id) REFERENCES columns(id) ON DELETE CASCADE
+	);
+	`
+	_, err := repo.DB.Exec(req)
+	return err
 }

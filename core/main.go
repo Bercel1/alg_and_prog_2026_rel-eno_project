@@ -5,24 +5,33 @@ package main
 // that can be found in the LICENSE file.
 
 //#####################
-//####  Core v4.1  ####
+//####  Core v4.2  ####
 //#####################
 
 import "net/http"
 import "fmt"
 import "os"
 
-func main() {
-	mux := http.NewServeMux()
+func main() {	
+	db, err := NewRepository("./db")
 	
+	if err != nil{
+		fmt.Printf("Failed to connect db: %v\n", err)
+		os.Exit(1)
+	}
+	defer db.RepositoryClose()
+	
+	fmt.Println("The DB was successfully connected")
+	fmt.Println("Server starting on :8080")
+	
+	mux := http.NewServeMux()
+
 	StartRoutes(mux)
 
-	fmt.Println("Server starting on :8080")
-	err := http.ListenAndServe(":8080", mux)
+	err = http.ListenAndServe(":8080", mux)
 
 	if err != nil {
 		fmt.Printf("Failed to start server: %v\n", err)
 		os.Exit(1)
 	}
-
 }
