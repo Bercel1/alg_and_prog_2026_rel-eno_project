@@ -70,24 +70,6 @@ func (repo *Repository) RepositoryInit() error{
 	return err
 }
 
-func (repo *Repository) InsertTable(table *Table) (int, error) {
-	query := ` INSERT INTO tables (name, user_id)
-		VALUES ($1, $2) RETURNING id`
-		
-	var pk int 
-	err := repo.DB.QueryRow(query, table.Name, table.User_id).Scan(&pk)
-	return pk, err
-}
-
-func (repo *Repository) InsertCol(col *Column, table *Table) (int, error) {
-	query := ` INSERT INTO columns (table_id, name)
-		VALUES ($1, $2) RETURNING id`
-		
-	var pk int 
-	err := repo.DB.QueryRow(query, table.Id, col.Name).Scan(&pk)
-	return pk, err
-}
-
 func (repo *Repository) InsertTask(task *Task, col *Column) (int, error) {
 	query := ` INSERT INTO tasks (col_id, name, description)
 		VALUES ($1, $2, $3) RETURNING id`
@@ -96,3 +78,4 @@ func (repo *Repository) InsertTask(task *Task, col *Column) (int, error) {
 	err := repo.DB.QueryRow(query, col.Id, task.Name, task.Description).Scan(&pk)
 	return pk, err
 }
+

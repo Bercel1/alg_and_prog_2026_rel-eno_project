@@ -4,6 +4,7 @@ package main
 // Use of this source code is governed by the MIT license
 // that can be found in the LICENSE file.
 
+import _ "modernc.org/sqlite"
 import "net/http"
 import "strconv"
 import "context"
@@ -83,7 +84,12 @@ func MiddleWareCheckTableOwner(next http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 
-		table := Tables[tableID]
+		table, err := db.SelectTable(tableID)
+		if err != nil {
+			http.Error(w, "db error", 500)
+			return
+		}
+		
 
 		user, err := GetUserID(r)
 		

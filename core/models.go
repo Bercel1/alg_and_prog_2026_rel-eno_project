@@ -23,8 +23,3 @@ type Column struct {
 	Name  string
 	Tasks []*Task
 }
-
-type Client struct {
-	Name string
-	Id   int
-}
