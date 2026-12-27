@@ -17,13 +17,86 @@ func (repo *Repository) InsertTable(user_id int, name string) (*Table, error) {
 		return nil, err
 	}
 	
-	return &Table{Id: pk, User_id: user_id, Name: name}, nil
+	return &Table{Id: pk, User_id: user_id, Name: name, Cols: []*Column{}}, nil
+}
+
+func (repo *Repository) SelectTableByUser(user int) ([]*Table, error) {
+	query := ` SELECT id, name FROM tables WHERE user_id = $1 `
+	
+	tableRows, err := repo.DB.Query(query, user)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, nil
+		}
+		return nil, err
+	}
+	defer tableRows.Close()
+	
+	tables := []*Table{}
+	for tableRows.Next() {
+		var table Table
+		
+		err := tableRows.Scan(&table.Id, &table.Name)
+		if err != nil {
+			return nil, err
+		}
+		
+		query = ` SELECT id, name FROM columns WHERE table_id = $1`
+		
+		colRows, err := repo.DB.Query(query, table.Id)
+		if err != nil {
+			if err == sql.ErrNoRows {
+				return nil, nil
+			}
+			return nil, err
+		}
+		defer colRows.Close()
+		
+		cols := []*Column{}
+		for colRows.Next() {
+			var col Column
+			err := colRows.Scan(&col.Id, &col.Name)
+			if err != nil {
+				return nil, err
+			}
+			
+			query := ` SELECT id, name, description, complete FROM tasks WHERE col_id = $1`
+			
+			taskRows, err := repo.DB.Query(query, col.Id)
+			if err != nil {
+				if err == sql.ErrNoRows {
+					return nil, nil
+				}
+				return nil, err
+			}
+			defer taskRows.Close()
+			
+			tasks := []*Task{}
+			for taskRows.Next() {
+				var task Task
+				err := taskRows.Scan(&task.Id, &task.Name, &task.Description, &task.Complete)
+				if err != nil {
+					return nil, err
+				}
+				
+				tasks = append(tasks, &task) 
+			}
+			
+			col.Tasks = tasks
+			cols = append(cols, &col)
+		}
+		
+		table.Cols = cols
+		tables = append(tables, &table)
+	}
+
+	return tables, nil
 }
 
 func (repo *Repository) SelectTable(pk int) (*Table, error) {
 	query := ` SELECT id, name, user_id FROM tables WHERE id = $1 `
 	
-		var table Table
+	var table Table
 	
 	err := repo.DB.QueryRow(query, pk).Scan(&table.Id, &table.Name, &table.User_id)
 	if err != nil {
@@ -33,6 +106,46 @@ func (repo *Repository) SelectTable(pk int) (*Table, error) {
 		return nil, err
 	}
 	
+	query = ` SELECT id, name FROM columns WHERE table_id = $1`
+	
+	colRows, err := repo.DB.Query(query, pk)
+	if err != nil {
+		return nil, err
+	}
+	defer colRows.Close()
+	
+	cols := []*Column{}
+	for colRows.Next() {
+		var col Column
+		err := colRows.Scan(&col.Id, &col.Name)
+		if err != nil {
+			return nil, err
+		}
+		
+		query := ` SELECT id, name, description, complete FROM tasks WHERE col_id = $1`
+		
+		taskRows, err := repo.DB.Query(query, col.Id)
+		if err != nil {
+			return nil, err
+		}
+		defer taskRows.Close()
+		
+		tasks := []*Task{}
+		for taskRows.Next() {
+			var task Task
+			err := taskRows.Scan(&task.Id, &task.Name, &task.Description, &task.Complete)
+			if err != nil {
+				return nil, err
+			}
+			
+			tasks = append(tasks, &task) 
+		}
+		
+		col.Tasks = tasks
+		cols = append(cols, &col)
+	}
+	
+	table.Cols = cols
 	return &table, nil
 }
 

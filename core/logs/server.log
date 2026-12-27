@@ -1,7 +1,0 @@
-[18:23:51 27-12-2026] POST /tables  Code: 201 30.495756ms
-[18:23:51 27-12-2026] POST /tables/1/columns  Code: 201 10.526258ms
-[18:23:51 27-12-2026] POST /tables/1/columns  Code: 201 10.466646ms
-[18:23:51 27-12-2026] POST /tables/1/columns/0/tasks  Code: 404 149.96µs
-[18:23:51 27-12-2026] POST /tables/1/columns/0/tasks  Code: 404 142.907µs
-[18:23:51 27-12-2026] POST /tables/1/columns/1/tasks  Code: 404 134.211µs
-[18:24:02 27-12-2026] GET /tables  Code: 200 684.531µs

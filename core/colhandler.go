@@ -49,14 +49,12 @@ func GetACol(w http.ResponseWriter, r *http.Request) {
 }
 
 func DeleteCol(w http.ResponseWriter, r *http.Request) {
-	table := r.Context().Value(ContextKeyTable).(*Table)
 	col := r.Context().Value(ContextKeyCol).(*Column)
 
-	for i, t := range table.Cols{
-		if t == col{
-			table.Cols = append(table.Cols[:i], table.Cols[i+1:]...)
-			break
-		}
+	err := db.DeleteCol(col.Id)
+	if err != nil {
+		http.Error(w, "db delete error", 500)
+		return
 	}
 	w.WriteHeader(204)
 }

@@ -78,7 +78,6 @@ func MiddleWareLogger(next http.HandlerFunc) http.HandlerFunc {
 func MiddleWareCheckTableOwner(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		tableID, err := strconv.Atoi(r.PathValue("table_id"))
-
 		if err != nil {
 			http.Error(w, "Bad ID", 400)
 			return
@@ -114,7 +113,6 @@ func MiddleWareGetCol(next http.HandlerFunc) http.HandlerFunc {
 		table := r.Context().Value(ContextKeyTable).(*Table)
 
 		colId, err := strconv.Atoi(r.PathValue("col_id"))
-
 		if err != nil {
 			http.Error(w, "Bad ID", 400)
 			return
