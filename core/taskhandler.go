@@ -16,16 +16,15 @@ func GetAllTasks(w http.ResponseWriter, r *http.Request) {
 }
 
 func DoATask(w http.ResponseWriter, r *http.Request) {
+	col := r.Context().Value(ContextKeyCol).(*Column)
+	
 	var req CreateTaskRequest
-
 	err := json.NewDecoder(r.Body).Decode(&req)
 
 	if err != nil {
 		http.Error(w, "Invalid JSON", 400)
 		return
 	}
-
-	col := r.Context().Value(ContextKeyCol).(*Column)
 
 	desc := ""
 	if req.TaskDescription != nil {
@@ -51,7 +50,7 @@ func DoATask(w http.ResponseWriter, r *http.Request) {
 
 func GetATask(w http.ResponseWriter, r *http.Request) {
 	task := r.Context().Value(ContextKeyTask).(*Task)
-
+	
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(task)
 }

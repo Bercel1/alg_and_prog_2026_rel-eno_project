@@ -34,15 +34,14 @@ func DoATable(w http.ResponseWriter, r *http.Request) {
 	var req CreateTableRequest
 
 	err := json.NewDecoder(r.Body).Decode(&req)
-
 	if err != nil {
 		http.Error(w, "Invalid JSON", 400)
 		fmt.Printf("   error: %v", err)
 		return
 	}
+	
 	user, err := GetUserID(r)
-		
-	if err != nil{
+	if err != nil {
 		http.Error(w, "X-ID is missing or invalid", 400)
 		fmt.Printf("   error: %v", err)
 		return

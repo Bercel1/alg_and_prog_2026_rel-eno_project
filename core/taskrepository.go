@@ -15,5 +15,3 @@ func (repo *Repository) InsertTask(task *Task, col *Column) (int, error) {
 	err := repo.DB.QueryRow(query, col.Id, task.Name, task.Description).Scan(&pk)
 	return pk, err
 }
-
-// func (repo *Repository) 
