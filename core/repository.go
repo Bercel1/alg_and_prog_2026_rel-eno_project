@@ -69,13 +69,3 @@ func (repo *Repository) RepositoryInit() error{
 	_, err := repo.DB.Exec(query)
 	return err
 }
-
-func (repo *Repository) InsertTask(task *Task, col *Column) (int, error) {
-	query := ` INSERT INTO tasks (col_id, name, description)
-		VALUES ($1, $2, $3) RETURNING id`
-		
-	var pk int 
-	err := repo.DB.QueryRow(query, col.Id, task.Name, task.Description).Scan(&pk)
-	return pk, err
-}
-

@@ -4,6 +4,7 @@ package main
 // Use of this source code is governed by the MIT license
 // that can be found in the LICENSE file.
 
+import "fmt"
 import "net/http"
 import "encoding/json"
 
@@ -37,6 +38,7 @@ func DoATask(w http.ResponseWriter, r *http.Request) {
 	pk, err = db.InsertTask(task, col)
 	if err != nil {
 		http.Error(w, "db error", 500)
+		fmt.Printf("   error: %v", err)
 		return
 	}
 	task.Id = pk

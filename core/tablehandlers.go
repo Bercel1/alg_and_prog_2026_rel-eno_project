@@ -4,6 +4,7 @@ package main
 // Use of this source code is governed by the MIT license
 // that can be found in the LICENSE file.
 
+import "fmt"
 import "net/http"
 import "encoding/json"
 
@@ -13,6 +14,7 @@ func GetAllTables(w http.ResponseWriter, r *http.Request) {
 	user, err := GetUserID(r)
 	if err != nil {
 		http.Error(w, "invalid user Id", 400)
+		fmt.Printf("   error: %v", err)
 		return
 	}
 	
@@ -20,6 +22,7 @@ func GetAllTables(w http.ResponseWriter, r *http.Request) {
 	res, err = db.SelectTableByUser(user)
 	if err != nil {
 		http.Error(w, "db error", 500)
+		fmt.Printf("   error: %v", err)
 		return
 	}
 	
@@ -34,18 +37,21 @@ func DoATable(w http.ResponseWriter, r *http.Request) {
 
 	if err != nil {
 		http.Error(w, "Invalid JSON", 400)
+		fmt.Printf("   error: %v", err)
 		return
 	}
 	user, err := GetUserID(r)
 		
 	if err != nil{
 		http.Error(w, "X-ID is missing or invalid", 400)
+		fmt.Printf("   error: %v", err)
 		return
 	}
 	
 	table, err := db.InsertTable(user, req.TableName)
 	if err != nil {
 		http.Error(w, "db error", 500)
+		fmt.Printf("   error: %v", err)
 		return
 	}
 	
@@ -67,6 +73,7 @@ func DeleteTable(w http.ResponseWriter, r *http.Request) {
 	err := db.DeleteTable(id)
 	if err != nil {
 		http.Error(w, "db error", 500)
+		fmt.Printf("   error: %v", err)
 		return
 	}
 	
@@ -82,6 +89,7 @@ func RenameTable(w http.ResponseWriter, r *http.Request) {
 
 	if err != nil {
 		http.Error(w, "Invalid JSON", 400)
+		fmt.Printf("   error: %v", err)
 		return
 	}
 
@@ -91,6 +99,7 @@ func RenameTable(w http.ResponseWriter, r *http.Request) {
 		err := db.RenameTable(id, *req.TableName)
 		if err != nil {
 			http.Error(w, "db error", 500)
+			fmt.Printf("   error: %v", err)
 			return
 		}
 		table.Name = *req.TableName

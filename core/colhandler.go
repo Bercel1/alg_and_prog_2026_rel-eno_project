@@ -4,14 +4,23 @@ package main
 // Use of this source code is governed by the MIT license
 // that can be found in the LICENSE file.
 
+import "fmt"
 import "net/http"
 import "encoding/json"
 
 func GetAllCols(w http.ResponseWriter, r *http.Request) {
 	table := r.Context().Value(ContextKeyTable).(*Table)
+	id := table.Id
+	
+	res, err := db.SelectAllCols(id)
+	if err != nil {
+		http.Error(w, "db error", 500)
+		fmt.Printf("error: %v ", err)
+		return 
+	}	
 
 	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(table.Cols)
+	json.NewEncoder(w).Encode(res)
 }
 
 func DoACol(w http.ResponseWriter, r *http.Request) {
@@ -43,7 +52,7 @@ func DoACol(w http.ResponseWriter, r *http.Request) {
 
 func GetACol(w http.ResponseWriter, r *http.Request) {
 	col := r.Context().Value(ContextKeyCol).(*Column)
-
+	
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(col)
 }
