@@ -4,11 +4,23 @@ package main
 // Use of this source code is governed by the MIT license
 // that can be found in the LICENSE file.
 
+// import "time"
+
+// type Client struct {
+	// Id 			int
+	// Name 		string
+	// Password 	string
+// }
+
 type Task struct {
-	Id          int
-	Name        string
-	Description string
-	Complete    bool
+	Id          	int
+	Name        	string
+	Description 	string
+	Complete    	bool
+	// TimeCreate 		time.Time
+	// TimeUpdate 		time.Time
+	// ImportantLevel 	int
+	// Performers		[]*Client		
 }
 
 type Table struct {

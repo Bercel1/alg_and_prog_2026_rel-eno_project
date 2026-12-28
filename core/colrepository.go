@@ -25,6 +25,7 @@ func (repo *Repository) DeleteCol(pk int) error {
 
 func (repo *Repository) RenameCol(pk int, name string) error {
 	query := ` UPDATE columns SET name = $1 WHERE id = $2`
+	
 	_, err := repo.DB.Exec(query, name, pk)
 	return err
 }

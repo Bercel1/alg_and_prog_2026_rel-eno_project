@@ -5,7 +5,7 @@ package main
 // that can be found in the LICENSE file.
 
 //#####################
-//####  Core v4.7  ####
+//####  Core v4.8  ####
 //#####################
 
 import "net/http"
@@ -31,7 +31,7 @@ func main() {
 
 	StartRoutes(mux)
 
-	err = http.ListenAndServe(":8080", mux)
+	err = http.ListenAndServe(":8080", MiddleWareCORS(mux))
 
 	if err != nil {
 		fmt.Printf("Failed to start server: %v\n", err)

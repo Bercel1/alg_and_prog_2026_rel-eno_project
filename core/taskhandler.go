@@ -15,6 +15,13 @@ func GetAllTasks(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(col.Tasks)
 }
 
+func GetATask(w http.ResponseWriter, r *http.Request) {
+	task := r.Context().Value(ContextKeyTask).(*Task)
+	
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(task)
+}
+
 func DoATask(w http.ResponseWriter, r *http.Request) {
 	col := r.Context().Value(ContextKeyCol).(*Column)
 	
@@ -48,23 +55,16 @@ func DoATask(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(task)
 }
 
-func GetATask(w http.ResponseWriter, r *http.Request) {
-	task := r.Context().Value(ContextKeyTask).(*Task)
-	
-	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(task)
-}
-
 func DeleteTask(w http.ResponseWriter, r *http.Request) {
 	task := r.Context().Value(ContextKeyTask).(*Task)
-	col := r.Context().Value(ContextKeyCol).(*Column)
 
-	for i, t := range col.Tasks {
-		if t == task {
-			col.Tasks = append(col.Tasks[:i], col.Tasks[i+1:]...)
-			break
-		}
+	err := db.DeleteTask(task.Id)
+	if err != nil {
+		fmt.Printf("   error: %v", err)
+		http.Error(w, "db error", 500)
+		return
 	}
+	
 	w.WriteHeader(http.StatusNoContent)
 }
 
@@ -72,7 +72,6 @@ func PatchTask(w http.ResponseWriter, r *http.Request) {
 	var req PatchTaskRequest
 
 	err := json.NewDecoder(r.Body).Decode(&req)
-
 	if err != nil {
 		http.Error(w, "Invalid JSON", 400)
 		return
@@ -89,6 +88,14 @@ func PatchTask(w http.ResponseWriter, r *http.Request) {
 	if req.Complete != nil {
 		task.Complete = *req.Complete
 	}
+	
+	err = db.PatchTask(task)
+	if err != nil {
+		fmt.Printf("   error: %v", err)
+		http.Error(w, "db error", 500)
+		return
+	}
+	
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(task)
 }
