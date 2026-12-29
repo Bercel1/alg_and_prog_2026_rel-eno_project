@@ -47,12 +47,16 @@ func DoATable(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	
-	table, err := db.InsertTable(user, req.TableName)
+	table := NewTable(user, req.TableName)
+	
+	pk, err := db.InsertTable(table)
 	if err != nil {
 		http.Error(w, "db error", 500)
 		fmt.Printf("   error: %v", err)
 		return
 	}
+	
+	table.Id = pk
 	
 	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(table)

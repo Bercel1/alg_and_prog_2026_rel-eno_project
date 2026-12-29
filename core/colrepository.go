@@ -4,9 +4,6 @@ package main
 // Use of this source code is governed by the MIT license
 // that can be found in the LICENSE file.
 
-// import "database/sql"
-// import _ "modernc.org/sqlite"
-
 func (repo *Repository) InsertCol(col *Column, table *Table) (int, error) {
 	query := ` INSERT INTO columns (table_id, name)
 		VALUES ($1, $2) RETURNING id`
@@ -28,4 +25,8 @@ func (repo *Repository) RenameCol(pk int, name string) error {
 	
 	_, err := repo.DB.Exec(query, name, pk)
 	return err
+}
+
+func (repo *Repository) MoveCol() error {
+	return nil
 }

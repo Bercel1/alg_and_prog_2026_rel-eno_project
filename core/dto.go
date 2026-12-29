@@ -33,6 +33,15 @@ type PatchTaskRequest struct {
 	Complete    *bool   `json:"complete"`
 }
 
+type MoveTaskRequest struct {
+	NewColumnPos	*int `json:"col_pos"`
+	NewTaskPos		*int `json:"task_pos"`
+}
+
+type MoveColumnRequest struct {
+	NewColumnPos *int `json:"col_pos"`
+}
+
 //RESPONCE | from server
 
 type StatusCheckResponse struct {

@@ -47,7 +47,8 @@ func (repo *Repository) RepositoryInit() error{
 	CREATE TABLE IF NOT EXISTS tables (
 		id INTEGER PRIMARY KEY AUTOINCREMENT,
 		user_id INTEGER NOT NULL,
-		name TEXT NOT NULL
+		name TEXT NOT NULL,
+		createdAt TIMESTAMP NOT NULL
 	);
 
 	CREATE TABLE IF NOT EXISTS columns (
@@ -63,6 +64,8 @@ func (repo *Repository) RepositoryInit() error{
 		name TEXT NOT NULL,
 		description TEXT NOT NULL DEFAULT '',
 		complete BOOLEAN NOT NULL DEFAULT 0,
+		createdAt TIMESTAMP NOT NULL,
+		UpdatedAt TIMESTAMP NOT NULL,
 		FOREIGN KEY (col_id) REFERENCES columns(id) ON DELETE CASCADE
 	);
 	`

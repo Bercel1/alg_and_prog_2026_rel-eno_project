@@ -7,21 +7,17 @@ package main
 import "database/sql"
 import _ "modernc.org/sqlite"
 
-func (repo *Repository) InsertTable(user_id int, name string) (*Table, error) {
-	query := ` INSERT INTO tables (name, user_id)
-		VALUES ($1, $2) RETURNING id`
+func (repo *Repository) InsertTable(table *Table) (int, error) {
+	query := ` INSERT INTO tables (name, user_id, createdAt)
+		VALUES ($1, $2, $3) RETURNING id`
 		
 	var pk int 
-	err := repo.DB.QueryRow(query, name, user_id).Scan(&pk)
-	if err != nil {
-		return nil, err
-	}
-	
-	return &Table{Id: pk, User_id: user_id, Name: name, Cols: []*Column{}}, nil
+	err := repo.DB.QueryRow(query, table.Name, table.User_id, table.CreatedAt).Scan(&pk)
+	return pk, err
 }
 
 func (repo *Repository) SelectTableByUser(user int) ([]*Table, error) {
-	query := ` SELECT id, name FROM tables WHERE user_id = $1 `
+	query := ` SELECT id, name, createdAt FROM tables WHERE user_id = $1 `
 	
 	tableRows, err := repo.DB.Query(query, user)
 	if err != nil {
@@ -36,7 +32,7 @@ func (repo *Repository) SelectTableByUser(user int) ([]*Table, error) {
 	for tableRows.Next() {
 		var table Table
 		
-		err := tableRows.Scan(&table.Id, &table.Name)
+		err := tableRows.Scan(&table.Id, &table.Name, &table.CreatedAt)
 		if err != nil {
 			return nil, err
 		}
@@ -60,7 +56,7 @@ func (repo *Repository) SelectTableByUser(user int) ([]*Table, error) {
 				return nil, err
 			}
 			
-			query := ` SELECT id, name, description, complete FROM tasks WHERE col_id = $1`
+			query := ` SELECT id, name, description, complete, createdAt, updatedAt FROM tasks WHERE col_id = $1`
 			
 			taskRows, err := repo.DB.Query(query, col.Id)
 			if err != nil {
@@ -74,7 +70,7 @@ func (repo *Repository) SelectTableByUser(user int) ([]*Table, error) {
 			tasks := []*Task{}
 			for taskRows.Next() {
 				var task Task
-				err := taskRows.Scan(&task.Id, &task.Name, &task.Description, &task.Complete)
+				err := taskRows.Scan(&task.Id, &task.Name, &task.Description, &task.Complete, &task.CreatedAt, &task.UpdatedAt)
 				if err != nil {
 					return nil, err
 				}
@@ -94,11 +90,11 @@ func (repo *Repository) SelectTableByUser(user int) ([]*Table, error) {
 }
 
 func (repo *Repository) SelectTable(pk int) (*Table, error) {
-	query := ` SELECT id, name, user_id FROM tables WHERE id = $1 `
+	query := ` SELECT id, name, user_id, createdAt FROM tables WHERE id = $1 `
 	
 	var table Table
 	
-	err := repo.DB.QueryRow(query, pk).Scan(&table.Id, &table.Name, &table.User_id)
+	err := repo.DB.QueryRow(query, pk).Scan(&table.Id, &table.Name, &table.User_id, &table.CreatedAt)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, nil
@@ -122,7 +118,7 @@ func (repo *Repository) SelectTable(pk int) (*Table, error) {
 			return nil, err
 		}
 		
-		query := ` SELECT id, name, description, complete FROM tasks WHERE col_id = $1`
+		query := ` SELECT id, name, description, complete, createdAt, updatedAt FROM tasks WHERE col_id = $1`
 		
 		taskRows, err := repo.DB.Query(query, col.Id)
 		if err != nil {
@@ -133,7 +129,7 @@ func (repo *Repository) SelectTable(pk int) (*Table, error) {
 		tasks := []*Task{}
 		for taskRows.Next() {
 			var task Task
-			err := taskRows.Scan(&task.Id, &task.Name, &task.Description, &task.Complete)
+			err := taskRows.Scan(&task.Id, &task.Name, &task.Description, &task.Complete, &task.CreatedAt, &task.UpdatedAt)
 			if err != nil {
 				return nil, err
 			}

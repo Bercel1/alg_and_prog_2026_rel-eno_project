@@ -4,8 +4,10 @@ package main
 // Use of this source code is governed by the MIT license
 // that can be found in the LICENSE file.
 
+import "time"
+
 func NewTask(name string, description string) *Task {
-	task := &Task{Name: name, Description: description, Complete: false}
+	task := &Task{Name: name, Description: description, Complete: false, CreatedAt: time.Now().UTC(), UpdatedAt: time.Now().UTC()}
 	return task
 }
 
@@ -15,6 +17,6 @@ func NewColumn(name string) *Column {
 }
 
 func NewTable(user_id int, name string) *Table {
-	table := &Table{User_id: user_id, Name: name, Cols: []*Column{}}
+	table := &Table{User_id: user_id, Name: name, Cols: []*Column{}, CreatedAt: time.Now().UTC()}
 	return table
 }

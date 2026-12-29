@@ -5,6 +5,7 @@ package main
 // that can be found in the LICENSE file.
 
 import "fmt"
+import "time"
 import "net/http"
 import "encoding/json"
 
@@ -48,8 +49,6 @@ func DoATask(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	task.Id = pk
-	
-	col.Tasks = append(col.Tasks, task)
 
 	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(task)
@@ -89,6 +88,8 @@ func PatchTask(w http.ResponseWriter, r *http.Request) {
 		task.Complete = *req.Complete
 	}
 	
+	task.UpdatedAt = time.Now()
+	
 	err = db.PatchTask(task)
 	if err != nil {
 		fmt.Printf("   error: %v", err)
@@ -99,3 +100,8 @@ func PatchTask(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(task)
 }
+
+// func MoveTask(w http.ResponseWriter, r *http.Request) {
+	// w.WriteHeader(http.StatusOK)
+	// json.NewEncoder(w).Encode(task)
+// }
