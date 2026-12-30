@@ -56,7 +56,7 @@ func (repo *Repository) SelectTableByUser(user int) ([]*Table, error) {
 				return nil, err
 			}
 			
-			query := ` SELECT id, name, description, complete, createdAt, updatedAt FROM tasks WHERE col_id = $1`
+			query := ` SELECT id, name, description, complete, createdAt, updatedAt, deadLine FROM tasks WHERE col_id = $1`
 			
 			taskRows, err := repo.DB.Query(query, col.Id)
 			if err != nil {
@@ -70,7 +70,7 @@ func (repo *Repository) SelectTableByUser(user int) ([]*Table, error) {
 			tasks := []*Task{}
 			for taskRows.Next() {
 				var task Task
-				err := taskRows.Scan(&task.Id, &task.Name, &task.Description, &task.Complete, &task.CreatedAt, &task.UpdatedAt)
+				err := taskRows.Scan(&task.Id, &task.Name, &task.Description, &task.Complete, &task.CreatedAt, &task.UpdatedAt, &task.DeadLine)
 				if err != nil {
 					return nil, err
 				}
@@ -118,7 +118,7 @@ func (repo *Repository) SelectTable(pk int) (*Table, error) {
 			return nil, err
 		}
 		
-		query := ` SELECT id, name, description, complete, createdAt, updatedAt FROM tasks WHERE col_id = $1`
+		query := ` SELECT id, name, description, complete, createdAt, updatedAt, deadLine FROM tasks WHERE col_id = $1`
 		
 		taskRows, err := repo.DB.Query(query, col.Id)
 		if err != nil {
@@ -129,7 +129,7 @@ func (repo *Repository) SelectTable(pk int) (*Table, error) {
 		tasks := []*Task{}
 		for taskRows.Next() {
 			var task Task
-			err := taskRows.Scan(&task.Id, &task.Name, &task.Description, &task.Complete, &task.CreatedAt, &task.UpdatedAt)
+			err := taskRows.Scan(&task.Id, &task.Name, &task.Description, &task.Complete, &task.CreatedAt, &task.UpdatedAt, &task.DeadLine)
 			if err != nil {
 				return nil, err
 			}

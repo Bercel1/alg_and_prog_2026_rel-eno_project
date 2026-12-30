@@ -87,12 +87,15 @@ func PatchTask(w http.ResponseWriter, r *http.Request) {
 	if req.Complete != nil {
 		task.Complete = *req.Complete
 	}
+	if req.DeadLine != nil {
+		task.DeadLine = req.DeadLine
+	}
 	
-	task.UpdatedAt = time.Now()
+	task.UpdatedAt = time.Now().UTC()
 	
 	err = db.PatchTask(task)
 	if err != nil {
-		fmt.Printf("   error: %v", err)
+		fmt.Printf("error: %v", err)
 		http.Error(w, "db error", 500)
 		return
 	}

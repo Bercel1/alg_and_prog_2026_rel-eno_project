@@ -66,6 +66,7 @@ func (repo *Repository) RepositoryInit() error{
 		complete BOOLEAN NOT NULL DEFAULT 0,
 		createdAt TIMESTAMP NOT NULL,
 		UpdatedAt TIMESTAMP NOT NULL,
+		deadLine TIMESTAMP,
 		FOREIGN KEY (col_id) REFERENCES columns(id) ON DELETE CASCADE
 	);
 	`

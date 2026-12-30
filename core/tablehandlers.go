@@ -14,7 +14,7 @@ func GetAllTables(w http.ResponseWriter, r *http.Request) {
 	user, err := GetUserID(r)
 	if err != nil {
 		http.Error(w, "invalid user Id", 400)
-		fmt.Printf("   error: %v", err)
+		fmt.Printf("error: %v", err)
 		return
 	}
 	
@@ -22,7 +22,7 @@ func GetAllTables(w http.ResponseWriter, r *http.Request) {
 	res, err = db.SelectTableByUser(user)
 	if err != nil {
 		http.Error(w, "db error", 500)
-		fmt.Printf("   error: %v", err)
+		fmt.Printf("error: %v", err)
 		return
 	}
 	

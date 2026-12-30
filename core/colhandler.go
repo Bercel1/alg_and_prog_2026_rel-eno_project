@@ -59,7 +59,7 @@ func DeleteCol(w http.ResponseWriter, r *http.Request) {
 }
 
 func RenameCol(w http.ResponseWriter, r *http.Request) {
-	var req RenameColumnRequest
+	var req PatchColumnRequest
 
 	err := json.NewDecoder(r.Body).Decode(&req)
 
