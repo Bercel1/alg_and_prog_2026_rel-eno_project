@@ -5,7 +5,7 @@ package main
 // that can be found in the LICENSE file.
 
 //######################
-//####  Core v4.10  ####
+//####  Core v4.11  ####
 //######################
 
 import "net/http"

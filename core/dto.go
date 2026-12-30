@@ -31,12 +31,13 @@ type CreateTaskRequest struct {
 }
 
 type PatchTaskRequest struct {
-	Name        *string 	`json:"name"`
-	Description *string 	`json:"description"`
-	Complete    *bool   	`json:"complete"`
-	NewColPos	*int		`json:"col_pos"`
-	NewtaskPos 	*int 		`json:"task_pos"`
-	DeadLine	*time.Time	`json:"dead_line"`
+	Name        	*string 	`json:"name"`
+	Description 	*string 	`json:"description"`
+	NewColPos		*int		`json:"colPos"`
+	NewtaskPos 		*int 		`json:"taskPos"`
+	DeadLine		*time.Time	`json:"deadLine"`
+	ClearDeadLine	*bool 		`json:"clearDeadLine"`
+	Complete    	*bool   	`json:"complete"`
 }
 
 //RESPONCE | from server
