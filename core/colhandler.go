@@ -6,6 +6,7 @@ package main
 
 import "net/http"
 import "encoding/json"
+import "fmt"
 
 func GetAllCols(w http.ResponseWriter, r *http.Request) {
 	table := r.Context().Value(ContextKeyTable).(*Table)
@@ -25,7 +26,7 @@ func DoACol(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	col := NewColumn(req.ColName, len(table.Cols)-1)
+	col := NewColumn(req.ColName, len(table.Cols))
 	table.Cols = append(table.Cols, col)
 
 	var pk int
@@ -96,6 +97,7 @@ func MoveCol(w http.ResponseWriter, r *http.Request) {
 	
 	err = db.MoveCol(table.Id, col.Position, *req.Position)
 	if err != nil {
+		fmt.Printf("error: %v", err)
 		http.Error(w, "db error", 500)
 		return
 	}

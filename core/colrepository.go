@@ -28,31 +28,29 @@ func (repo *Repository) PatchCol(col *Column) error {
 }
 
 func (repo *Repository) MoveCol(table_id int, fromPos, toPos int) error {
-	query := `SELECT id FROM columns WHERE table_id = $1 AND position = $2`
-	
-	var colId int
-	err := repo.DB.QueryRow(query, table_id, fromPos).Scan(&colId)
-	if err != nil {
-		return err
-	}
+    if fromPos == toPos {
+        return nil
+    }
 
-	if fromPos < toPos {
-		query = `UPDATE columns SET position = position + 1 WHERE table_id = $1 AND position >= $2 AND position < $3`
-		_, err = repo.DB.Exec(query, table_id, toPos, fromPos)
-	} else {
-		query = `UPDATE columns SET position = position - 1 WHERE table_id = $1 AND position > $2 AND position <= $3`
-		_, err = repo.DB.Exec(query, table_id, toPos, fromPos)
-	}
-	if err != nil {
-		return err
-	}
-	
-	query = `UPDATE columns SET position = $2 WHERE id = $1`
-	
-	_, err = repo.DB.Exec(query, colId, toPos)
-	if err != nil {
-		return err
-	}
-	
-	return nil
+    query := `SELECT id FROM columns WHERE table_id = $1 AND position = $2`
+    var colId int
+    err := repo.DB.QueryRow(query, table_id, fromPos).Scan(&colId)
+    if err != nil {
+        return err
+    }
+
+    if fromPos < toPos {
+        query = `UPDATE columns SET position = position - 1 WHERE table_id = $1 AND position > $2 AND position <= $3`
+        _, err = repo.DB.Exec(query, table_id, fromPos, toPos)
+    } else {
+        query = `UPDATE columns SET position = position + 1 WHERE table_id = $1 AND position >= $2 AND position < $3`
+        _, err = repo.DB.Exec(query, table_id, toPos, fromPos)
+    }
+    if err != nil {
+        return err
+    }
+
+    query = `UPDATE columns SET position = $2 WHERE id = $1`
+    _, err = repo.DB.Exec(query, colId, toPos)
+    return err
 }

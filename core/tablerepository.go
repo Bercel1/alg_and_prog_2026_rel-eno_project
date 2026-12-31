@@ -37,7 +37,7 @@ func (repo *Repository) SelectTableByUser(user int) ([]*Table, error) {
 			return nil, err
 		}
 		
-		query = ` SELECT id, name FROM columns WHERE table_id = $1`
+		query = ` SELECT id, name, position FROM columns WHERE table_id = $1 ORDER BY position`
 		
 		colRows, err := repo.DB.Query(query, table.Id)
 		if err != nil {
@@ -51,7 +51,7 @@ func (repo *Repository) SelectTableByUser(user int) ([]*Table, error) {
 		cols := []*Column{}
 		for colRows.Next() {
 			var col Column
-			err := colRows.Scan(&col.Id, &col.Name)
+			err := colRows.Scan(&col.Id, &col.Name, &col.Position)
 			if err != nil {
 				return nil, err
 			}
