@@ -12,15 +12,15 @@ func StartRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /tables", MiddleWareLogger(DoATable))
 	mux.HandleFunc("GET /tables/{table_id}", MiddleWareLogger(MiddleWareCheckTableOwner(GetTable)))
 	mux.HandleFunc("DELETE /tables/{table_id}", MiddleWareLogger(MiddleWareCheckTableOwner(DeleteTable)))
-	mux.HandleFunc("PATCH /tables/{table_id}", MiddleWareLogger(MiddleWareCheckTableOwner(RenameTable)))
+	mux.HandleFunc("PATCH /tables/{table_id}", MiddleWareLogger(MiddleWareCheckTableOwner(PatchTable)))
 
 	// cols
 	mux.HandleFunc("GET /tables/{table_id}/columns", MiddleWareLogger(MiddleWareCheckTableOwner(GetAllCols)))
 	mux.HandleFunc("POST /tables/{table_id}/columns", MiddleWareLogger(MiddleWareCheckTableOwner(DoACol)))
 	mux.HandleFunc("GET /tables/{table_id}/columns/{col_id}", MiddleWareLogger(MiddleWareCheckTableOwner(MiddleWareGetCol(GetACol))))
 	mux.HandleFunc("DELETE /tables/{table_id}/columns/{col_id}", MiddleWareLogger(MiddleWareCheckTableOwner(MiddleWareGetCol(DeleteCol))))
-	mux.HandleFunc("PATCH /tables/{table_id}/columns/{col_id}", MiddleWareLogger(MiddleWareCheckTableOwner(MiddleWareGetCol(RenameCol))))
-	// mux.HandleFunc("PATCH /tables/{table_id}/columns/{col_id}/move", MiddleWareLogger(MiddleWareCheckTableOwner(MiddleWareGetCol(MoveCol))))
+	mux.HandleFunc("PATCH /tables/{table_id}/columns/{col_id}", MiddleWareLogger(MiddleWareCheckTableOwner(MiddleWareGetCol(PatchCol))))
+	mux.HandleFunc("PATCH /tables/{table_id}/columns/{col_id}/move", MiddleWareLogger(MiddleWareCheckTableOwner(MiddleWareGetCol(MoveCol))))
 
 	// tasks
 	mux.HandleFunc("GET /tables/{table_id}/columns/{col_id}/tasks", MiddleWareLogger(MiddleWareCheckTableOwner(MiddleWareGetCol(GetAllTasks))))

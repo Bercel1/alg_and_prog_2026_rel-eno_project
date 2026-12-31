@@ -11,8 +11,8 @@ func NewTask(name string, description string) *Task {
 	return task
 }
 
-func NewColumn(name string) *Column {
-	col := &Column{Name: name, Tasks: []*Task{}}
+func NewColumn(name string, pos int) *Column {
+	col := &Column{Name: name, Tasks: []*Task{}, Position: pos}
 	return col
 }
 

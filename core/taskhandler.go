@@ -87,6 +87,9 @@ func PatchTask(w http.ResponseWriter, r *http.Request) {
 	if req.Complete != nil {
 		task.Complete = *req.Complete
 	}
+	if req.ImportantLevel != nil {
+		task.ImportantLevel = *req.ImportantLevel
+	}
 	if req.ClearDeadLine != nil && *req.ClearDeadLine {
 		task.DeadLine = time.Time{}
 	} else if req.DeadLine != nil {

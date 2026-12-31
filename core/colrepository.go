@@ -5,11 +5,11 @@ package main
 // that can be found in the LICENSE file.
 
 func (repo *Repository) InsertCol(col *Column, table *Table) (int, error) {
-	query := ` INSERT INTO columns (table_id, name)
-		VALUES ($1, $2) RETURNING id`
+	query := ` INSERT INTO columns (table_id, name, position)
+		VALUES ($1, $2, $3) RETURNING id`
 		
 	var pk int 
-	err := repo.DB.QueryRow(query, table.Id, col.Name).Scan(&pk)
+	err := repo.DB.QueryRow(query, table.Id, col.Name, col.Position).Scan(&pk)
 	return pk, err
 }
 
@@ -20,13 +20,39 @@ func (repo *Repository) DeleteCol(pk int) error {
 	return err
 }
 
-func (repo *Repository) RenameCol(pk int, name string) error {
-	query := ` UPDATE columns SET name = $1 WHERE id = $2`
+func (repo *Repository) PatchCol(col *Column) error {
+	query := ` UPDATE columns SET name = $2 WHERE id = $1`
 	
-	_, err := repo.DB.Exec(query, name, pk)
+	_, err := repo.DB.Exec(query, col.Id, col.Name)
 	return err
 }
 
-func (repo *Repository) MoveCol() error {
+func (repo *Repository) MoveCol(table_id int, fromPos, toPos int) error {
+	query := `SELECT id FROM columns WHERE table_id = $1 AND position = $2`
+	
+	var colId int
+	err := repo.DB.QueryRow(query, table_id, fromPos).Scan(&colId)
+	if err != nil {
+		return err
+	}
+
+	if fromPos < toPos {
+		query = `UPDATE columns SET position = position + 1 WHERE table_id = $1 AND position >= $2 AND position < $3`
+		_, err = repo.DB.Exec(query, table_id, toPos, fromPos)
+	} else {
+		query = `UPDATE columns SET position = position - 1 WHERE table_id = $1 AND position > $2 AND position <= $3`
+		_, err = repo.DB.Exec(query, table_id, toPos, fromPos)
+	}
+	if err != nil {
+		return err
+	}
+	
+	query = `UPDATE columns SET position = $2 WHERE id = $1`
+	
+	_, err = repo.DB.Exec(query, colId, toPos)
+	if err != nil {
+		return err
+	}
+	
 	return nil
 }

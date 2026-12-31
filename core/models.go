@@ -8,15 +8,15 @@ import "time"
 
 type Task struct {
 	Id          	int
+	ImportantLevel 	int8
+	Position 		int
+	Complete    	bool
 	Name        	string
 	Description 	string
-	Complete    	bool
 	CreatedAt 		time.Time
 	UpdatedAt 		time.Time
-	ImportantLevel 	int
-	Performers		[]*Client
-	Position 		int
 	DeadLine		time.Time
+	Performers		[]*Client
 }
 
 type Table struct {

@@ -25,7 +25,7 @@ func DoACol(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	col := NewColumn(req.ColName)
+	col := NewColumn(req.ColName, len(table.Cols)-1)
 	table.Cols = append(table.Cols, col)
 
 	var pk int
@@ -58,11 +58,10 @@ func DeleteCol(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(204)
 }
 
-func RenameCol(w http.ResponseWriter, r *http.Request) {
+func PatchCol(w http.ResponseWriter, r *http.Request) {
 	var req PatchColumnRequest
 
 	err := json.NewDecoder(r.Body).Decode(&req)
-
 	if err != nil {
 		http.Error(w, "Invalid JSON", 400)
 		return
@@ -72,13 +71,35 @@ func RenameCol(w http.ResponseWriter, r *http.Request) {
 
 	if req.ColName != nil {
 		col.Name = *req.ColName
+		err := db.PatchCol(col)
+		if err != nil {
+			http.Error(w, "db error", 500)
+			return
+		}
 	}
 
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(col)
 }
 
-// func MovaCol(w http.ResponseWriter, r *http.Request) {
-	// w.WriteHeader(http.StatusOK)
-	// json.NewEncoder(w).Encode(col)
-// }
+func MoveCol(w http.ResponseWriter, r *http.Request) {
+	table := r.Context().Value(ContextKeyTable).(*Table)
+	col := r.Context().Value(ContextKeyCol).(*Column)
+	
+	var req MoveColumnRequest
+	
+	err := json.NewDecoder(r.Body).Decode(&req)
+	if err != nil {
+		http.Error(w, "Invalid JSON", 400)
+		return
+	}
+	
+	err = db.MoveCol(table.Id, col.Position, *req.Position)
+	if err != nil {
+		http.Error(w, "db error", 500)
+		return
+	}
+	
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(table)
+}

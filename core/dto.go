@@ -22,7 +22,6 @@ type CreateColumnRequest struct {
 
 type PatchColumnRequest struct {
 	ColName 	*string `json:"name"`
-	NewColPos	*int	`json:"col_pos"`
 }
 
 type CreateTaskRequest struct {
@@ -33,15 +32,24 @@ type CreateTaskRequest struct {
 type PatchTaskRequest struct {
 	Name        	*string 	`json:"name"`
 	Description 	*string 	`json:"description"`
-	NewColPos		*int		`json:"colPos"`
-	NewtaskPos 		*int 		`json:"taskPos"`
 	DeadLine		*time.Time	`json:"deadLine"`
 	ClearDeadLine	*bool 		`json:"clearDeadLine"`
 	Complete    	*bool   	`json:"complete"`
+	ImportantLevel	*int8		`json:"importantLevel"`
+}
+
+type MoveColumnRequest struct {
+	Position	*int 	`json:"position"`
+}
+
+type MoveTaskRequest struct {
+	Col			*int	`json:"colId"`
+	NextTask	*int	`json:"nextTaskId"`
+	PastTask	*int	`json:"pastTaskId"`
 }
 
 //RESPONCE | from server
 
 type StatusCheckResponse struct {
-	IsWork bool `json:"is_work"`
+	IsWork 	bool	`json:"is_work"`
 }

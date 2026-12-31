@@ -21,9 +21,16 @@ func (repo *Repository) DeleteTask(pk int) error {
 }
 
 func (repo *Repository) PatchTask(task *Task) error {
-	query := ` UPDATE tasks SET name = $2, description = $3, complete = $4, updatedAt = $5, deadLine = $6 WHERE id = $1`
+	query := ` UPDATE tasks SET 
+		name = $2,
+		description = $3,
+		complete = $4,
+		updatedAt = $5,
+		deadLine = $6,
+		importantLevel = $7
+	WHERE id = $1`
 	
-	_, err := repo.DB.Exec(query, task.Id, task.Name, task.Description, task.Complete, task.UpdatedAt, task.DeadLine)
+	_, err := repo.DB.Exec(query, task.Id, task.Name, task.Description, task.Complete, task.UpdatedAt, task.DeadLine, task.ImportantLevel)
 	return err
 }
 

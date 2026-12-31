@@ -83,7 +83,7 @@ func DeleteTable(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-func RenameTable(w http.ResponseWriter, r *http.Request) {
+func PatchTable(w http.ResponseWriter, r *http.Request) {
 	table := r.Context().Value(ContextKeyTable).(*Table)
 
 	var req RenameTableRequest
@@ -99,7 +99,7 @@ func RenameTable(w http.ResponseWriter, r *http.Request) {
 	id := table.Id
 
 	if req.TableName != nil {
-		err := db.RenameTable(id, *req.TableName)
+		err := db.PatchTable(id, *req.TableName)
 		if err != nil {
 			http.Error(w, "db error", 500)
 			fmt.Printf("   error: %v", err)
