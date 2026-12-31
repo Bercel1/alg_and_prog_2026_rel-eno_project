@@ -5,11 +5,11 @@ package main
 // that can be found in the LICENSE file.
 
 func (repo *Repository) InsertTask(task *Task, col *Column) (int, error) {
-	query := ` INSERT INTO tasks (col_id, name, description, complete, createdAt, updatedAt, deadLine)
-		VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`
+	query := ` INSERT INTO tasks (col_id, name, description, complete, createdAt, updatedAt, deadLine, position)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`
 		
 	var pk int 
-	err := repo.DB.QueryRow(query, col.Id, task.Name, task.Description, false, task.CreatedAt, task.UpdatedAt, task.DeadLine).Scan(&pk)
+	err := repo.DB.QueryRow(query, col.Id, task.Name, task.Description, false, task.CreatedAt, task.UpdatedAt, task.DeadLine, task.Position).Scan(&pk)
 	return pk, err
 }
 
@@ -34,6 +34,13 @@ func (repo *Repository) PatchTask(task *Task) error {
 	return err
 }
 
-func (repo *Repository) MoveTask() error {
+func (repo *Repository) MoveTaskInCol() error {
 	return nil
+}
+
+func (repo *Repository) MoveTaskToCol(pk, colId int) error {
+	query := `UPDATE tasks SET col_id = $2 WHERE id = $1`
+	
+	_, err := repo.DB.Exec(query, pk, colId)
+	return err
 }

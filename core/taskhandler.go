@@ -39,7 +39,7 @@ func DoATask(w http.ResponseWriter, r *http.Request) {
 		desc = *req.TaskDescription
 	}
 
-	task := NewTask(req.TaskName, desc)
+	task := NewTask(req.TaskName, desc, len(col.Tasks))
 
 	var pk int
 	pk, err = db.InsertTask(task, col)
@@ -68,15 +68,14 @@ func DeleteTask(w http.ResponseWriter, r *http.Request) {
 }
 
 func PatchTask(w http.ResponseWriter, r *http.Request) {
-	var req PatchTaskRequest
+	task := r.Context().Value(ContextKeyTask).(*Task)
 
+	var req PatchTaskRequest
 	err := json.NewDecoder(r.Body).Decode(&req)
 	if err != nil {
 		http.Error(w, "Invalid JSON", 400)
 		return
 	}
-
-	task := r.Context().Value(ContextKeyTask).(*Task)
 
 	if req.Name != nil {
 		task.Name = *req.Name
@@ -109,7 +108,33 @@ func PatchTask(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(task)
 }
 
-// func MoveTask(w http.ResponseWriter, r *http.Request) {
-	// w.WriteHeader(http.StatusOK)
-	// json.NewEncoder(w).Encode(task)
-// }
+func MoveTask(w http.ResponseWriter, r *http.Request) {
+	table := r.Context().Value(ContextKeyTable).(*Table)
+	// col := r.Context().Value(ContextKeyCol).(*Column)
+	task := r.Context().Value(ContextKeyTask).(*Task)
+	
+	var req MoveTaskRequest
+	err := json.NewDecoder(r.Body).Decode(&req)
+	if err != nil {
+		http.Error(w, "Invalid JSON", 400)
+		return
+	}
+	
+	if req.Col != nil {
+		err := db.MoveTaskToCol(task.Id, *req.Col)
+		if err != nil {
+			fmt.Printf("error: %v", err)
+			http.Error(w, "db error", 500)
+			return
+		}
+	}
+	
+	table, err = db.SelectTable(table.Id)
+	if err != nil {
+		http.Error(w, "db error", 500)
+		return
+	}
+	
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(table)
+}

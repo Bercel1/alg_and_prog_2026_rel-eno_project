@@ -6,8 +6,8 @@ package main
 
 import "time"
 
-func NewTask(name string, description string) *Task {
-	task := &Task{Name: name, Description: description, Complete: false, CreatedAt: time.Now().UTC(), UpdatedAt: time.Now().UTC()}
+func NewTask(name string, description string, pos int) *Task {
+	task := &Task{Name: name, Description: description, Complete: false, CreatedAt: time.Now().UTC(), UpdatedAt: time.Now().UTC(), Position: pos}
 	return task
 }
 

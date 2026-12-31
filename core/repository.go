@@ -55,7 +55,7 @@ func (repo *Repository) RepositoryInit() error{
 		id INTEGER PRIMARY KEY AUTOINCREMENT,
 		table_id INTEGER NOT NULL,
 		name TEXT NOT NULL,
-		position INTAGER NOT NULL DEFAULT 0,
+		position INTEGER NOT NULL DEFAULT 0,
 		FOREIGN KEY (table_id) REFERENCES tables(id) ON DELETE CASCADE
 	);
 
@@ -69,6 +69,7 @@ func (repo *Repository) RepositoryInit() error{
 		UpdatedAt TIMESTAMP NOT NULL,
 		deadLine TIMESTAMP,
 		importantLevel INTAGER NOT NULL DEFAULT 0,
+		position INTEGER NOT NULL DEFAULT 0,
 		FOREIGN KEY (col_id) REFERENCES columns(id) ON DELETE CASCADE
 	);
 	`

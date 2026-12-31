@@ -28,7 +28,7 @@ func StartRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /tables/{table_id}/columns/{col_id}/tasks/{task_id}", MiddleWareLogger(MiddleWareCheckTableOwner(MiddleWareGetCol(MiddleWareGetTask(GetATask)))))
 	mux.HandleFunc("DELETE /tables/{table_id}/columns/{col_id}/tasks/{task_id}", MiddleWareLogger(MiddleWareCheckTableOwner(MiddleWareGetCol(MiddleWareGetTask(DeleteTask)))))
 	mux.HandleFunc("PATCH /tables/{table_id}/columns/{col_id}/tasks/{task_id}", MiddleWareLogger(MiddleWareCheckTableOwner(MiddleWareGetCol(MiddleWareGetTask(PatchTask)))))
-	// mux.HandleFunc("PATCH /tables/{table_id}/columns/{col_id}/tasks/{task_id}/move", MiddleWareLogger(MiddleWareCheckTableOwner(MiddleWareGetCol(MiddleWareGetTask(MoveTask)))))
+	mux.HandleFunc("PATCH /tables/{table_id}/columns/{col_id}/tasks/{task_id}/move", MiddleWareLogger(MiddleWareCheckTableOwner(MiddleWareGetCol(MiddleWareGetTask(MoveTask)))))
 
 	// others
 	mux.HandleFunc("GET /status", MiddleWareLogger(GetStatus))

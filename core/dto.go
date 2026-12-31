@@ -44,8 +44,7 @@ type MoveColumnRequest struct {
 
 type MoveTaskRequest struct {
 	Col			*int	`json:"colId"`
-	NextTask	*int	`json:"nextTaskId"`
-	PastTask	*int	`json:"pastTaskId"`
+	Position	*int	`json:"position"`
 }
 
 //RESPONCE | from server
