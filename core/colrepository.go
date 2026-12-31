@@ -27,7 +27,7 @@ func (repo *Repository) PatchCol(col *Column) error {
 	return err
 }
 
-func (repo *Repository) MoveCol(table_id int, fromPos, toPos int) error {
+func (repo *Repository) MoveCol(table_id, fromPos, toPos int) error {
     if fromPos == toPos {
         return nil
     }

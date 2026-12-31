@@ -110,7 +110,6 @@ func PatchTask(w http.ResponseWriter, r *http.Request) {
 
 func MoveTask(w http.ResponseWriter, r *http.Request) {
 	table := r.Context().Value(ContextKeyTable).(*Table)
-	// col := r.Context().Value(ContextKeyCol).(*Column)
 	task := r.Context().Value(ContextKeyTask).(*Task)
 	
 	var req MoveTaskRequest
@@ -128,6 +127,15 @@ func MoveTask(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	if req.Position != nil {
+		err := db.MoveTaskInCol(*req.Col, task.Position, *req.Position)
+		if err != nil {
+			fmt.Printf("error: %v", err)
+			http.Error(w, "db error", 500)
+			return
+		}
+	}
+	
 	
 	table, err = db.SelectTable(table.Id)
 	if err != nil {

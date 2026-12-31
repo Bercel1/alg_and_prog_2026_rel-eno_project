@@ -34,8 +34,32 @@ func (repo *Repository) PatchTask(task *Task) error {
 	return err
 }
 
-func (repo *Repository) MoveTaskInCol() error {
-	return nil
+func (repo *Repository) MoveTaskInCol(col_id, fromPos, toPos int) error {
+	if fromPos == toPos {
+		return nil
+	}
+	
+	query := `SELECT id FROM tasks WHERE col_id = $1 AND position = $2`
+	var taskId int
+	err := repo.DB.QueryRow(query, col_id, fromPos).Scan(&taskId)
+	if err != nil {
+		return err
+	}
+	
+    if fromPos < toPos {
+        query = `UPDATE tasks SET position = position - 1 WHERE col_id = $1 AND position > $2 AND position <= $3`
+        _, err = repo.DB.Exec(query, col_id, fromPos, toPos)
+    } else {
+        query = `UPDATE tasks SET position = position + 1 WHERE col_id = $1 AND position >= $2 AND position < $3`
+        _, err = repo.DB.Exec(query, col_id, toPos, fromPos)
+    }
+    if err != nil {
+        return err
+    }
+	
+    query = `UPDATE tasks SET position = $2 WHERE id = $1`
+    _, err = repo.DB.Exec(query, taskId, toPos)
+	return err
 }
 
 func (repo *Repository) MoveTaskToCol(pk, colId int) error {
