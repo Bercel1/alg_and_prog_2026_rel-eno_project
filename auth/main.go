@@ -1,89 +1,50 @@
 package main
 
+// Copyright 2026 Bercel1 and Рельено team. All rights reserved.
+// Use of this source code is governed by the MIT license
+// that can be found in the LICENSE file.
+
+import "os"
 import "context"
 import "time"
 import "fmt"
-
-import "go.mongodb.org/mongo-driver/bson"
-import "go.mongodb.org/mongo-driver/mongo"
-import "go.mongodb.org/mongo-driver/mongo/options"
+import "net/http"
+import "go.mongodb.org/mongo-driver/bson/primitive"
 
 type Client struct {
-	ID        primitive.ObjectID `bson:"_id,omitempty"`
+	Id		  primitive.ObjectID `bson:"_id,omitempty"`
 	Email     string             `bson:"email"`
 	Name      string             `bson:"name"`
 	CreatedAt time.Time          `bson:"created_at"`
 	UpdatedAt time.Time          `bson:"updated_at"`
 }
 
-type AuthStore struct {
-	Conn 	*mongo.Client
-	DB		*mongo.Database
+func (client *Client) String() string {
+	return fmt.Sprintf("id %s mail %s name %s", client.Id.Hex(), client.Email, client.Name)
 }
 
-func NewAuthStore(uri, dbName string) (*AuthStore, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-	
-	client, err := mongo.Connect(ctx, options.Client().ApplyURI(uri))
-	if err != nil {
-		return nil, err
-	}
-	
-	err = client.Ping(ctx, nil)
-	if err != nil {
-		return nil, err
-	}
-	
-	return &AuthStore{Client: client, DB: client.Database(dbName)}, nil
-}
-
-func (s *AuthStore) Disconnect(ctx context.Context) error {
-	return s.Client.Disconnect(ctx)
-}
-
-func (s *AuthStore) NewConn(ctx context.Context, email, name string) error {
-	filter := bson.M{"email": email}
-	
-	update := bson.M{
-		"$set": bson.M{
-			"name": 	name, 
-			"updatedAt": time.Now().UTC(),
-		},
-		"$setOnInsert": bson.M{
-			"createdAt": time.Now().UTC(),
-		},
-	}
-	
-	_, err := s.DB.Collection("users").UpdateOne(ctx, filter, update, options.Update().SetUpsert(true),)
-	
-	return err
-}
-
-func (s *AuthStore) GetUser(ctx context.Context, email string) (bson.M, error) {
-	var user bson.M
-	err := s.DB.Collection("users").FindOne(ctx, bson.M{"email": email}).Decode(&user)
-	return user, err
-}
-
+var db *AuthStore
 func main() {
-	uri := "mongodb://localhost:27017"
-	db, err := NewAuthStore(uri, "AuthDB")
+	var err error
+	db, err = NewAuthStore("mongodb://localhost:27017", "AuthDB")
 	if err != nil {
 		fmt.Printf("error: %v", err)
+		return
 	}
 	defer db.Disconnect(context.Background())
 
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
+	fmt.Println("The AuthDB was successfully connected")
+	fmt.Println("Server starting on :8081")
+	
+	mux := http.NewServeMux()
 
-	if err := db.NewConn(ctx, "test@example.com", "Test User"); err != nil {
-		fmt.Printf("error: %v", err)
-	}
+	mux.HandleFunc("POST /reg", DoAConn)
+	mux.HandleFunc("GET /login", GetConn)
 
-	user, err := db.GetUser(ctx, "test@example.com")
+	err = http.ListenAndServe(":8081", MiddleWareCORS(mux))
+
 	if err != nil {
-		fmt.Printf("error: %v", err)
+		fmt.Printf("Failed to start server: %v\n", err)
+		os.Exit(1)
 	}
-	fmt.Printf("user %v", user)
 }
