@@ -36,8 +36,15 @@ func (s *AuthStore) Disconnect(ctx context.Context) error {
 	return s.Conn.Disconnect(ctx)
 }
 
-func (s *AuthStore) InsertConn(ctx context.Context, email, name string) error {
+func (s *AuthStore) InsertConn(ctx context.Context, email, name string) (bool, error) {
 	filter := bson.M{"email": email}
+	
+	_, err := s.SelectConn(ctx, email)
+	if err == nil {
+		return true, nil
+	} else if err != mongo.ErrNoDocuments {
+		 return false, err
+	}
 	
 	update := bson.M{
 		"$set": bson.M{
@@ -49,9 +56,9 @@ func (s *AuthStore) InsertConn(ctx context.Context, email, name string) error {
 		},
 	}
 	
-	_, err := s.DB.Collection("users").UpdateOne(ctx, filter, update, options.Update().SetUpsert(true),)
+	_, err = s.DB.Collection("users").UpdateOne(ctx, filter, update, options.Update().SetUpsert(true),)
 	
-	return err
+	return false, err
 }
 
 func (s *AuthStore) SelectConn(ctx context.Context, email string) (Client, error) {

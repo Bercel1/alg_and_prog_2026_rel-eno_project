@@ -23,10 +23,15 @@ func DoAConn(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	
-	err = db.InsertConn(ctx, req.Email, req.Name)
+	alreadyReg, err := db.InsertConn(ctx, req.Email, req.Name)
 	if err != nil {
 		fmt.Printf("error: %v", err)
 		http.Error(w, "db error", 500)
+		return
+	}
+	
+	if alreadyReg {
+		http.Error(w, "already reg", 409)
 		return
 	}
 	
