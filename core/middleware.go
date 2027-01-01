@@ -32,18 +32,17 @@ func init() {
 }
 
 func GetUserID(r *http.Request) (int, error) {
-	idStr := r.Header.Get("X-ID")
-	if idStr == ""{
-		return 0, fmt.Errorf("X-ID missing")
+	email := r.Header.Get("X-User-Email")
+	if email == "" {
+		return 0, fmt.Errorf("Missing email")
 	}
 	
-	id, err := strconv.Atoi(idStr)
-	
-	if err != nil{
-		return 0, fmt.Errorf("invalid X-ID %v", err)
+	client, err := db.SelectOrInsertClient(email)
+	if err != nil {
+		return 0, fmt.Errorf("Invalid email %v", err)
 	}
 	
-	return id, nil
+	return client.Id, nil
 }
 
 type StatusWriter struct {
@@ -60,7 +59,7 @@ func MiddleWareCORS(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", "*")
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE")
-		w.Header().Set("Access-Control-Allow-Headers", "X-ID, Content-Type")
+		w.Header().Set("Access-Control-Allow-Headers", "X-User-Email, Content-Type")
 		if r.Method == http.MethodOptions {
 			w.WriteHeader(http.StatusNoContent)
 			return
@@ -106,7 +105,7 @@ func MiddleWareCheckTableOwner(next http.HandlerFunc) http.HandlerFunc {
 		user, err := GetUserID(r)
 		
 		if err != nil{
-			http.Error(w, "X-ID is missing or invalid", 400)
+			http.Error(w, "email is missing or invalid", 400)
 			return
 		}
 	

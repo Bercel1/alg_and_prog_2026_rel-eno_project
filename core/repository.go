@@ -68,9 +68,16 @@ func (repo *Repository) RepositoryInit() error{
 		createdAt TIMESTAMP NOT NULL,
 		UpdatedAt TIMESTAMP NOT NULL,
 		deadLine TIMESTAMP,
-		importantLevel INTAGER NOT NULL DEFAULT 0,
+		importantLevel INTEGER NOT NULL DEFAULT 0,
 		position INTEGER NOT NULL DEFAULT 0,
 		FOREIGN KEY (col_id) REFERENCES columns(id) ON DELETE CASCADE
+	);
+	
+	CREATE TABLE IF NOT EXISTS clients (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		email TEXT NOT NULL DEFAULT '',
+		name TEXT NOT NULL DEFAULT '',
+		createdAt TIMESTAMP NOT NULL
 	);
 	`
 	_, err := repo.DB.Exec(query)
