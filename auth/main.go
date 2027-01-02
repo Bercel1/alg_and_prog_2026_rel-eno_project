@@ -40,7 +40,22 @@ func main() {
 
 	mux.HandleFunc("POST /reg", DoAConn)
 	mux.HandleFunc("GET /login", GetConn)
+	mux.HandleFunc("GET /jwks.json", GetJWKS)
 
+	// key, err := RSAGenerator()
+	// if err != nil {
+		// fmt.Printf("fail")
+		// os.Exit(1)	
+	// }
+	
+	// err = db.InsertKey(context.Background(), key)
+	// if err != nil {
+		// fmt.Printf("fail")
+		// os.Exit(1)
+	// }
+	
+	// fmt.Printf("good")
+	
 	err = http.ListenAndServe(":8081", MiddleWareCORS(mux))
 
 	if err != nil {

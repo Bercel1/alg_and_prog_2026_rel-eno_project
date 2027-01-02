@@ -10,6 +10,13 @@ import "go.mongodb.org/mongo-driver/bson"
 import "go.mongodb.org/mongo-driver/mongo"
 import "go.mongodb.org/mongo-driver/mongo/options"
 
+type Key struct {
+    Kid        string    `bson:"kid"`
+    PrivateKey string    `bson:"privateKey"`
+    PublicKey  string    `bson:"publicKey"`
+    CreatedAt  time.Time `bson:"createdAt"`
+}
+
 type AuthStore struct {
 	Conn 	*mongo.Client
 	DB		*mongo.Database
@@ -56,9 +63,26 @@ func (s *AuthStore) InsertConn(ctx context.Context, email, name string) (bool, e
 		},
 	}
 	
-	_, err = s.DB.Collection("users").UpdateOne(ctx, filter, update, options.Update().SetUpsert(true),)
+	_, err = s.DB.Collection("users").UpdateOne(ctx, filter, update, options.Update().SetUpsert(true))
 	
 	return false, err
+}
+
+func (s *AuthStore) InsertKey(ctx context.Context, key Key) error {
+	filter := bson.M{"kid": key.Kid}
+	
+	update := bson.M{
+		"$setOnInsert": bson.M{
+			"kid": key.Kid,
+			"privateKey": key.PrivateKey,
+			"publicKey": key.PublicKey,
+			"createdAt": key.CreatedAt,
+		},
+	}
+	
+	_, err := s.DB.Collection("keys").UpdateOne(ctx, filter, update, options.Update().SetUpsert(true))
+	
+	return err
 }
 
 func (s *AuthStore) SelectConn(ctx context.Context, email string) (Client, error) {
